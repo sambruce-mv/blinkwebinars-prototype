@@ -1,0 +1,35 @@
+{
+  "name": "@mindvalley-ai-advanced/database",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:reset": "prisma migrate reset --force",
+    "db:studio": "prisma studio",
+    "lint": "prisma-lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "files": [
+    "dist",
+    "prisma/schema.prisma"
+  ],
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.7.0",
+    "@prisma/client": "^7.7.0"
+  },
+  "devDependencies": {
+    "@mindvalley-ai-advanced/typescript-config": "workspace:*",
+    "@types/node": "^22.0.0",
+    "dotenv": "^17.4.2",
+    "prisma": "^7.7.0",
+    "prisma-lint": "^0.13.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

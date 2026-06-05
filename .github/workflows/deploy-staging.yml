@@ -1,0 +1,260 @@
+name: Deploy to Cloud Run - Staging
+
+on:
+  ## Uncomment the following lines to enable deployment on push to main branch
+  # push:
+  #   branches: [main]
+  workflow_dispatch:
+
+env:
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  REGION: ${{ vars.GCP_REGION }}
+  REPOSITORY: ${{ vars.GCP_AR_REPOSITORY }}
+  SERVICE_ACCOUNT: ${{ vars.GCP_SA }}
+
+jobs:
+  db-migrate:
+    name: Run DB Migrations
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      JOB_NAME: dbmigrate
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Google Auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIP }}
+          service_account: ${{ vars.GCP_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: 'beta'
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
+
+      - name: Build migration image
+        run: |
+          docker build \
+            -f packages/database/Dockerfile.dbmigration \
+            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:${{ github.sha }} \
+            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:latest \
+            .
+
+      - name: Push migration image
+        run: |
+          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:${{ github.sha }}
+          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:latest
+
+      - name: Update Cloud Run job
+        run: |
+          gcloud beta run jobs update ${{ env.JOB_NAME }} \
+            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:${{ github.sha }} \
+            --region ${{ env.REGION }} \
+            --project ${{ env.PROJECT_ID }} \
+            --set-secrets "DATABASE_URL=DATABASE_URL:latest" \
+            --execution-environment gen2 \
+            --vpc-egress private-ranges-only \
+            --network ${{ vars.GCP_VPC_NETWORK }} \
+            --subnet ${{ vars.GCP_VPC_SUBNET }} \
+            --max-retries 3 \
+            --task-timeout 600s
+
+      - name: Execute migration job
+        run: |
+          gcloud beta run jobs execute ${{ env.JOB_NAME }} \
+            --region ${{ env.REGION }} \
+            --project ${{ env.PROJECT_ID }} \
+            --wait
+
+  build-and-push:
+    name: Build & Push Images
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Google Auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIP }}
+          service_account: ${{ vars.GCP_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: 'beta'
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
+
+      - name: Build & push API image
+        run: |
+          docker build \
+            -f apps/api/Dockerfile \
+            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-api:${{ github.sha }} \
+            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-api:latest \
+            .
+          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-api:${{ github.sha }}
+          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-api:latest
+
+      - name: Build & push Web image
+        run: |
+          docker build \
+            -f apps/web/Dockerfile \
+            --build-arg NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }} \
+            --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }} \
+            --build-arg NEXT_PUBLIC_ADMIN_URL=${{ vars.NEXT_PUBLIC_ADMIN_URL }} \
+            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-web:${{ github.sha }} \
+            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-web:latest \
+            .
+          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-web:${{ github.sha }}
+          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-web:latest
+
+      - name: Build & push Admin image
+        run: |
+          docker build \
+            -f apps/admin/Dockerfile \
+            --build-arg NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }} \
+            --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }} \
+            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-admin:${{ github.sha }} \
+            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-admin:latest \
+            .
+          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-admin:${{ github.sha }}
+          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-admin:latest
+
+  deploy-api:
+    name: Deploy mvai-api
+    needs: [build-and-push, db-migrate]
+    if: always() && needs.build-and-push.result == 'success' && needs.db-migrate.result == 'success'
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Google Auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIP }}
+          service_account: ${{ vars.GCP_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: 'beta'
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud beta run deploy mvai-api \
+            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-api:${{ github.sha }} \
+            --platform managed \
+            --region ${{ env.REGION }} \
+            --project ${{ env.PROJECT_ID }} \
+            --port 3001 \
+            --service-account ${{ env.SERVICE_ACCOUNT }} \
+            --no-allow-unauthenticated \
+            --vpc-egress private-ranges-only \
+            --network ${{ vars.GCP_VPC_NETWORK }} \
+            --subnet ${{ vars.GCP_VPC_SUBNET }} \
+            --network-tags cloudrun \
+            --concurrency 80 \
+            --timeout 300 \
+            --cpu 1000m \
+            --memory 512Mi \
+            --max-instances 100 \
+            --cpu-boost \
+            --set-env-vars "REDIS_URL=${{ vars.REDIS_URL }},NODE_ENV=production" \
+            --update-secrets "DATABASE_URL=DATABASE_URL:latest"
+
+  deploy-web:
+    name: Deploy mvai-web
+    needs: deploy-api
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Google Auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIP }}
+          service_account: ${{ vars.GCP_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: 'beta'
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud beta run deploy mvai-web \
+            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-web:${{ github.sha }} \
+            --platform managed \
+            --region ${{ env.REGION }} \
+            --project ${{ env.PROJECT_ID }} \
+            --port 3000 \
+            --service-account ${{ env.SERVICE_ACCOUNT }} \
+            --no-allow-unauthenticated \
+            --iap \
+            --concurrency 80 \
+            --timeout 300 \
+            --cpu 1000m \
+            --memory 512Mi \
+            --max-instances 100 \
+            --cpu-boost
+
+  deploy-admin:
+    name: Deploy mvai-admin
+    needs: deploy-api
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Google Auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIP }}
+          service_account: ${{ vars.GCP_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: 'beta'
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud beta run deploy mvai-admin \
+            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-admin:${{ github.sha }} \
+            --platform managed \
+            --region ${{ env.REGION }} \
+            --project ${{ env.PROJECT_ID }} \
+            --port 3002 \
+            --service-account ${{ env.SERVICE_ACCOUNT }} \
+            --no-allow-unauthenticated \
+            --iap \
+            --concurrency 80 \
+            --timeout 300 \
+            --cpu 1000m \
+            --memory 512Mi \
+            --max-instances 100 \
+            --cpu-boost

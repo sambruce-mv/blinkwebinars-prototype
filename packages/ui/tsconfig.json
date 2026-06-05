@@ -1,0 +1,9 @@
+{
+  "extends": "@mindvalley-ai-advanced/typescript-config/react-library.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

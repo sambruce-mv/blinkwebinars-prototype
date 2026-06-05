@@ -1,0 +1,17 @@
+# Default owners
+* @mindvalley/engineering
+
+# App-specific
+/apps/api/ @mindvalley/backend
+/apps/web/ @mindvalley/frontend
+/apps/admin/ @mindvalley/frontend
+/apps/mobile/ @mindvalley/mobile
+
+# Packages
+/packages/database/ @mindvalley/backend
+/packages/shared/ @mindvalley/engineering
+/packages/ui/ @mindvalley/frontend
+
+# Infrastructure
+/docker/ @mindvalley/devops
+/.github/ @mindvalley/devops

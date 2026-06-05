@@ -1,0 +1,37 @@
+[application]
+name = "{{PROJECT_NAME}}"
+enable = true
+
+[application.workflows]
+provider = "github_actions"
+excluded_workflows = []
+
+[[application.namespaces]]
+type = "prod"
+continuous_delivery = false
+
+[application.namespaces.delivery]
+target = "prod"
+base_replica = 3
+rollout_strategy = "rolling_upgrade"
+
+[application.addons]
+
+[[secrets]]
+[secrets.admin]
+provider = "wukong"
+kind = "generic"
+src = "wukong:env-{{PROJECT_NAME}}/development/admin#dotenv"
+dst = "apps/admin/.env.local"
+
+[secrets.api]
+provider = "wukong"
+kind = "generic"
+src = "wukong:env-{{PROJECT_NAME}}/development/api#dotenv"
+dst = "apps/api/.env.local"
+
+[secrets.web]
+provider = "wukong"
+kind = "generic"
+src = "wukong:env-{{PROJECT_NAME}}/development/web#dotenv"
+dst = "apps/web/.env.local"

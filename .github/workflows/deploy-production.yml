@@ -1,0 +1,28 @@
+name: Deploy Production
+
+on:
+  ## Uncomment the following lines to enable deployment on push to main branch
+  # push:
+  #   branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mindvalley-ai-advanced/database db:generate
+      - run: pnpm build
+      # TODO: Add deployment steps (Docker build & push, infrastructure update)
+      - name: Deploy
+        run: echo "Production deployment - configure with your infrastructure"

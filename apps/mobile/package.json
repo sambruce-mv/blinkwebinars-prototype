@@ -1,0 +1,29 @@
+{
+  "name": "@mindvalley-ai-advanced/mobile",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "start": "react-native start",
+    "android": "react-native run-android",
+    "ios": "react-native run-ios",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mindvalley-ai-advanced/shared": "workspace:*",
+    "@react-navigation/native": "^7.0.0",
+    "@react-navigation/native-stack": "^7.0.0",
+    "nativewind": "^4.1.0",
+    "react": "^18.3.1",
+    "react-native": "^0.76.0",
+    "react-native-safe-area-context": "^5.0.0",
+    "react-native-screens": "^4.4.0"
+  },
+  "devDependencies": {
+    "@mindvalley-ai-advanced/eslint-config": "workspace:*",
+    "@mindvalley-ai-advanced/typescript-config": "workspace:*",
+    "@types/react": "^18.2.79",
+    "tailwindcss": "^3.4.0",
+    "typescript": "^5.7.0"
+  }
+}

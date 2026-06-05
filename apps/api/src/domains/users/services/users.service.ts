@@ -1,0 +1,37 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { UsersRepository } from '../repositories/users.repository';
+
+@Injectable()
+export class UsersService {
+  constructor(private usersRepository: UsersRepository) {}
+
+  async findAll(page: number, limit: number) {
+    const [users, total] = await this.usersRepository.findAll(page, limit);
+    return {
+      users,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async findOne(id: string) {
+    const user = await this.usersRepository.findById(id);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
+  async findByFirebaseUid(firebaseUid: string) {
+    return this.usersRepository.findByFirebaseUid(firebaseUid);
+  }
+
+  async remove(id: string) {
+    await this.findOne(id);
+    return this.usersRepository.delete(id);
+  }
+}

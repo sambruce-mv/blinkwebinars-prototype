@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+  APPLE
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  FLAGGED
+}
+
+enum DocumentStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+model User {
+  id           String       @id @default(uuid())
+  email        String       @unique
+  displayName  String?
+  photoUrl     String?
+  role         Role         @default(USER)
+  authProvider AuthProvider @default(EMAIL)
+  firebaseUid  String       @unique
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  posts     Post[]
+  documents Document[]
+
+  @@map("users")
+}
+
+model Post {
+  id        String     @id @default(uuid())
+  title     String
+  content   String
+  status    PostStatus @default(DRAFT)
+  authorId  String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@index([status])
+  @@map("posts")
+}
+
+model Document {
+  id           String         @id @default(uuid())
+  title        String
+  fileName     String
+  fileUrl      String
+  mimeType     String
+  status       DocumentStatus @default(PENDING)
+  pineconeIds  String[]
+  uploadedById String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  uploadedBy User @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([uploadedById])
+  @@index([status])
+  @@map("documents")
+}

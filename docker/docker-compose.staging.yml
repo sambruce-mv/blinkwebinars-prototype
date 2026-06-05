@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+      target: production
+    environment:
+      NODE_ENV: staging
+    restart: always
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      target: production
+    restart: always
+
+  admin:
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile
+      target: production
+    restart: always

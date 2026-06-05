@@ -1,0 +1,20 @@
+{
+  "name": "@mindvalley-ai-advanced/shared",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/"
+  },
+  "dependencies": {
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@mindvalley-ai-advanced/typescript-config": "workspace:*",
+    "@mindvalley-ai-advanced/eslint-config": "workspace:*",
+    "typescript": "^5.7.0"
+  }
+}
