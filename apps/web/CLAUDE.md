@@ -1,7 +1,7 @@
 # Web App (Next.js)
 
 ## Overview
-Consumer-facing Next.js 15 app at `apps/web/`, running on port 3000. Uses App Router with Tailwind CSS.
+Consumer-facing Next.js 15 app at `apps/web/`, running on port 3400. Uses App Router with Tailwind CSS.
 
 ## Rules
 

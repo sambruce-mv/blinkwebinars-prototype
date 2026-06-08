@@ -1,7 +1,7 @@
 # Admin App (Next.js)
 
 ## Overview
-Admin dashboard at `apps/admin/`, running on port 3002. Sidebar layout with admin-only features.
+Admin dashboard at `apps/admin/`, running on port 3402. Sidebar layout with admin-only features.
 
 ## Rules
 

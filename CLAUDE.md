@@ -5,9 +5,9 @@
 Turborepo monorepo with pnpm workspaces. Node 22 LTS.
 
 ### Apps
-- `apps/api` — NestJS REST API (port 3001), domain-driven structure
-- `apps/web` — Next.js 15 consumer app (port 3000), App Router + Tailwind
-- `apps/admin` — Next.js 15 admin dashboard (port 3002), sidebar layout
+- `apps/api` — NestJS REST API (port 3401), domain-driven structure
+- `apps/web` — Next.js 15 consumer app (port 3400), App Router + Tailwind
+- `apps/admin` — Next.js 15 admin dashboard (port 3402), sidebar layout
 - `apps/mobile` — Bare React Native + NativeWind
 
 ### Packages

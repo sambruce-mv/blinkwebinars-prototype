@@ -1,7 +1,7 @@
 # API (NestJS)
 
 ## Overview
-REST API at `apps/api/`, running on port 3001. Domain-driven structure with repository pattern.
+REST API at `apps/api/`, running on port 3401. Domain-driven structure with repository pattern.
 
 ## Rules
 

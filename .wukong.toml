@@ -1,5 +1,5 @@
 [application]
-name = "{{PROJECT_NAME}}"
+name = "blinkwebinars"
 enable = true
 
 [application.workflows]
@@ -21,17 +21,23 @@ rollout_strategy = "rolling_upgrade"
 [secrets.admin]
 provider = "wukong"
 kind = "generic"
-src = "wukong:env-{{PROJECT_NAME}}/development/admin#dotenv"
+src = "wukong:env-blinkwebinars/development/admin#dotenv"
 dst = "apps/admin/.env.local"
 
 [secrets.api]
 provider = "wukong"
 kind = "generic"
-src = "wukong:env-{{PROJECT_NAME}}/development/api#dotenv"
+src = "wukong:env-blinkwebinars/development/api#dotenv"
 dst = "apps/api/.env.local"
 
 [secrets.web]
 provider = "wukong"
 kind = "generic"
-src = "wukong:env-{{PROJECT_NAME}}/development/web#dotenv"
+src = "wukong:env-blinkwebinars/development/web#dotenv"
 dst = "apps/web/.env.local"
+
+[secrets.database]
+provider = "wukong"
+kind = "generic"
+src = "wukong:env-blinkwebinars/development/database#dotenv"
+dst = "packages/database/.env"
