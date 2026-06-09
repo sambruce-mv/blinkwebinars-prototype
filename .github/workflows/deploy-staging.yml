@@ -1,16 +1,19 @@
-name: Deploy to Cloud Run - Staging
+name: Staging - Deploy to Cloud Run
 
 on:
-  ## Uncomment the following lines to enable deployment on push to main branch
-  # push:
-  #   branches: [main]
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 env:
   PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
   REGION: ${{ vars.GCP_REGION }}
+  AR_REGION: ${{ vars.GCP_REGION }}
   REPOSITORY: ${{ vars.GCP_AR_REPOSITORY }}
-  SERVICE_ACCOUNT: ${{ vars.GCP_SA }}
+  CLOUD_RUN_API_SERVICE_NAME: blinkwebinars-api
+  CLOUD_RUN_WEB_SERVICE_NAME: blinkwebinars-web
+  CLOUD_RUN_ADMIN_SERVICE_NAME: blinkwebinars-admin
 
 jobs:
   db-migrate:
@@ -21,11 +24,11 @@ jobs:
       contents: read
       id-token: write
     env:
-      JOB_NAME: dbmigrate
+      JOB_NAME: db-migration
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Google Auth
         uses: google-github-actions/auth@v3
@@ -39,25 +42,27 @@ jobs:
           install_components: 'beta'
 
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
+        run: gcloud auth configure-docker ${{ env.AR_REGION }}-docker.pkg.dev
 
-      - name: Build migration image
-        run: |
-          docker build \
-            -f packages/database/Dockerfile.dbmigration \
-            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:${{ github.sha }} \
-            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:latest \
-            .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
 
-      - name: Push migration image
-        run: |
-          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:${{ github.sha }}
-          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:latest
+      - name: Build & push migration image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: packages/database/Dockerfile.dbmigration
+          push: true
+          tags: |
+            ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:${{ github.sha }}
+            ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:latest
+          cache-from: type=registry,ref=${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:cache
+          cache-to: type=registry,ref=${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:cache,mode=max
 
       - name: Update Cloud Run job
         run: |
           gcloud beta run jobs update ${{ env.JOB_NAME }} \
-            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:${{ github.sha }} \
+            --image ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.JOB_NAME }}:${{ github.sha }} \
             --region ${{ env.REGION }} \
             --project ${{ env.PROJECT_ID }} \
             --set-secrets "DATABASE_URL=DATABASE_URL:latest" \
@@ -65,6 +70,8 @@ jobs:
             --vpc-egress private-ranges-only \
             --network ${{ vars.GCP_VPC_NETWORK }} \
             --subnet ${{ vars.GCP_VPC_SUBNET }} \
+            --cpu 1 \
+            --memory 512Mi \
             --max-retries 3 \
             --task-timeout 600s
 
@@ -85,7 +92,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Google Auth
         uses: google-github-actions/auth@v3
@@ -99,47 +106,58 @@ jobs:
           install_components: 'beta'
 
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
+        run: gcloud auth configure-docker ${{ env.AR_REGION }}-docker.pkg.dev
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
 
       - name: Build & push API image
-        run: |
-          docker build \
-            -f apps/api/Dockerfile \
-            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-api:${{ github.sha }} \
-            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-api:latest \
-            .
-          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-api:${{ github.sha }}
-          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-api:latest
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          tags: |
+            ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-api:${{ github.sha }}
+            ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-api:latest
+          cache-from: type=registry,ref=${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-api:cache
+          cache-to: type=registry,ref=${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-api:cache,mode=max
 
       - name: Build & push Web image
-        run: |
-          docker build \
-            -f apps/web/Dockerfile \
-            --build-arg NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }} \
-            --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }} \
-            --build-arg NEXT_PUBLIC_ADMIN_URL=${{ vars.NEXT_PUBLIC_ADMIN_URL }} \
-            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-web:${{ github.sha }} \
-            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-web:latest \
-            .
-          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-web:${{ github.sha }}
-          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-web:latest
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: |
+            ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-web:${{ github.sha }}
+            ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-web:latest
+          cache-from: type=registry,ref=${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-web:cache
+          cache-to: type=registry,ref=${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-web:cache,mode=max
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+            NEXT_PUBLIC_ADMIN_URL=${{ vars.NEXT_PUBLIC_ADMIN_URL }}
 
       - name: Build & push Admin image
-        run: |
-          docker build \
-            -f apps/admin/Dockerfile \
-            --build-arg NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }} \
-            --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }} \
-            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-admin:${{ github.sha }} \
-            -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-admin:latest \
-            .
-          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-admin:${{ github.sha }}
-          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-admin:latest
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/admin/Dockerfile
+          push: true
+          tags: |
+            ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-admin:${{ github.sha }}
+            ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-admin:latest
+          cache-from: type=registry,ref=${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-admin:cache
+          cache-to: type=registry,ref=${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-admin:cache,mode=max
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
 
   deploy-api:
-    name: Deploy mvai-api
+    name: Deploy API
     needs: [build-and-push, db-migrate]
-    if: always() && needs.build-and-push.result == 'success' && needs.db-migrate.result == 'success'
+    if: always() && needs.build-and-push.result == 'success' && (needs.db-migrate.result == 'success' || needs.db-migrate.result == 'skipped')
     runs-on: ubuntu-latest
     environment: staging
     permissions:
@@ -160,13 +178,13 @@ jobs:
 
       - name: Deploy to Cloud Run
         run: |
-          gcloud beta run deploy mvai-api \
-            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-api:${{ github.sha }} \
+          gcloud beta run deploy ${{ env.CLOUD_RUN_API_SERVICE_NAME }} \
+            --image ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-api:${{ github.sha }} \
             --platform managed \
             --region ${{ env.REGION }} \
             --project ${{ env.PROJECT_ID }} \
             --port 3001 \
-            --service-account ${{ env.SERVICE_ACCOUNT }} \
+            --service-account ${{ vars.GCP_SA }} \
             --no-allow-unauthenticated \
             --vpc-egress private-ranges-only \
             --network ${{ vars.GCP_VPC_NETWORK }} \
@@ -175,14 +193,22 @@ jobs:
             --concurrency 80 \
             --timeout 300 \
             --cpu 1000m \
-            --memory 512Mi \
+            --memory 1Gi \
+            --min-instances 1 \
             --max-instances 100 \
             --cpu-boost \
-            --set-env-vars "REDIS_URL=${{ vars.REDIS_URL }},NODE_ENV=production" \
-            --update-secrets "DATABASE_URL=DATABASE_URL:latest"
+            --no-cpu-throttling \
+            --set-env-vars "^|^NODE_ENV=production|GCP_PROJECT_ID=${{ vars.GCP_PROJECT_ID }}|REDIS_URL=${{ vars.REDIS_URL }}|GCS_BUCKET=${{ vars.GCS_BUCKET }}|PINECONE_INDEX=${{ vars.PINECONE_INDEX }}" \
+            --update-secrets "DATABASE_URL=DATABASE_URL:latest,JWT_SECRET=JWT_SECRET:latest,JWT_REFRESH_SECRET=JWT_REFRESH_SECRET:latest,GCP_API_KEY=GCP_API_KEY:latest,ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest,DEEPGRAM_API_KEY=DEEPGRAM_API_KEY:latest,OPENAI_API_KEY=OPENAI_API_KEY:latest,PINECONE_API_KEY=PINECONE_API_KEY:latest"
+
+      - name: Show Cloud Run URL
+        run: |
+          URL=('https://blinkwebinars-api.mvstg.com')
+          echo "### API Service" >> $GITHUB_STEP_SUMMARY
+          echo "Deployed to: $URL" >> $GITHUB_STEP_SUMMARY
 
   deploy-web:
-    name: Deploy mvai-web
+    name: Deploy Web
     needs: deploy-api
     runs-on: ubuntu-latest
     environment: staging
@@ -204,13 +230,13 @@ jobs:
 
       - name: Deploy to Cloud Run
         run: |
-          gcloud beta run deploy mvai-web \
-            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-web:${{ github.sha }} \
+          gcloud beta run deploy ${{ env.CLOUD_RUN_WEB_SERVICE_NAME }} \
+            --image ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-web:${{ github.sha }} \
             --platform managed \
             --region ${{ env.REGION }} \
             --project ${{ env.PROJECT_ID }} \
             --port 3000 \
-            --service-account ${{ env.SERVICE_ACCOUNT }} \
+            --service-account ${{ vars.GCP_SA }} \
             --no-allow-unauthenticated \
             --iap \
             --concurrency 80 \
@@ -220,8 +246,14 @@ jobs:
             --max-instances 100 \
             --cpu-boost
 
+      - name: Show Cloud Run URL
+        run: |
+          URL=('https://blinkwebinars.mvstg.com')
+          echo "### Web Service" >> $GITHUB_STEP_SUMMARY
+          echo "Deployed to: $URL" >> $GITHUB_STEP_SUMMARY
+
   deploy-admin:
-    name: Deploy mvai-admin
+    name: Deploy Admin
     needs: deploy-api
     runs-on: ubuntu-latest
     environment: staging
@@ -243,13 +275,13 @@ jobs:
 
       - name: Deploy to Cloud Run
         run: |
-          gcloud beta run deploy mvai-admin \
-            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/mvai-admin:${{ github.sha }} \
+          gcloud beta run deploy ${{ env.CLOUD_RUN_ADMIN_SERVICE_NAME }} \
+            --image ${{ env.AR_REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/blinkwebinars-admin:${{ github.sha }} \
             --platform managed \
             --region ${{ env.REGION }} \
             --project ${{ env.PROJECT_ID }} \
             --port 3002 \
-            --service-account ${{ env.SERVICE_ACCOUNT }} \
+            --service-account ${{ vars.GCP_SA }} \
             --no-allow-unauthenticated \
             --iap \
             --concurrency 80 \
@@ -258,3 +290,9 @@ jobs:
             --memory 512Mi \
             --max-instances 100 \
             --cpu-boost
+
+      - name: Show Cloud Run URL
+        run: |
+          URL=('https://blinkwebinars-admin.mvstg.com')
+          echo "### Admin Service" >> $GITHUB_STEP_SUMMARY
+          echo "Deployed to: $URL" >> $GITHUB_STEP_SUMMARY
