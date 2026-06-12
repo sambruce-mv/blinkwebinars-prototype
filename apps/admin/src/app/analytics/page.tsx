@@ -1,3 +1,5 @@
+'use client';
+
 import { Card, CardHeader, CardTitle, CardContent } from '@mindvalley-ai-advanced/ui';
 
 export default function AnalyticsPage() {
