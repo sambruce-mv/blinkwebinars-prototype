@@ -114,6 +114,22 @@ export const getStreamUrlSchema = z.object({
   viewerId: z.string().uuid('viewerId must be a valid UUID').optional(),
 });
 
+const salesPageVariantContentSchema = z.object({
+  headline: z.string().min(1, 'Headline is required').max(500),
+  body: z.string().min(1, 'Body is required').max(5000),
+  ctaLabel: z.string().min(1, 'CTA label is required').max(200),
+  ctaUrl: z.string().url('CTA URL must be a valid URL'),
+});
+
+export const setSalesPageConfigSchema = z.object({
+  dropdown: salesPageVariantContentSchema,
+  special: salesPageVariantContentSchema,
+});
+
+export const getSalesPageSchema = z.object({
+  viewerId: z.string().uuid('viewerId must be a valid UUID').optional(),
+});
+
 export const scheduleViewerSchema = z
   .object({
     choice: z.nativeEnum(WatchChoice),
@@ -127,3 +143,5 @@ export const scheduleViewerSchema = z
 
 export type GetStreamUrlInput = z.infer<typeof getStreamUrlSchema>;
 export type ScheduleViewerInput = z.infer<typeof scheduleViewerSchema>;
+export type SetSalesPageConfigInput = z.infer<typeof setSalesPageConfigSchema>;
+export type GetSalesPageInput = z.infer<typeof getSalesPageSchema>;

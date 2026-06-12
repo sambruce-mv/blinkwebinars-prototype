@@ -6,6 +6,8 @@ import type {
   QuizQuestion,
   QuizOption,
   SegmentAngle,
+  SalesPageVariant,
+  SalesPageVariantContent,
 } from '../types/webinar';
 
 export interface WebinarResponseDto extends Webinar {}
@@ -71,4 +73,10 @@ export interface VideoStreamUrlResponseDto {
 
 export interface ScheduleViewerResponseDto {
   viewer: ViewerResponseDto;
+}
+
+export interface SalesPageResponseDto {
+  variant: SalesPageVariant;
+  watchDepthPct: number;
+  content: SalesPageVariantContent & { ctaUrl: string };
 }

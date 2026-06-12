@@ -14,6 +14,23 @@ export interface SegmentAngle {
   promise: string;
 }
 
+export enum SalesPageVariant {
+  DROPDOWN = 'DROPDOWN',
+  SPECIAL = 'SPECIAL',
+}
+
+export interface SalesPageVariantContent {
+  headline: string;
+  body: string;
+  ctaLabel: string;
+  ctaUrl: string;
+}
+
+export interface SalesPageConfig {
+  dropdown: SalesPageVariantContent;
+  special: SalesPageVariantContent;
+}
+
 export enum ViewerEventType {
   QUIZ_START = 'QUIZ_START',
   ANSWER_SELECTED = 'ANSWER_SELECTED',
@@ -51,6 +68,7 @@ export interface Webinar {
   duration: number | null;
   status: WebinarStatus;
   segmentAngles: Record<string, SegmentAngle> | null;
+  salesPageConfig: SalesPageConfig | null;
   hostId: string;
   createdAt: Date;
   updatedAt: Date;

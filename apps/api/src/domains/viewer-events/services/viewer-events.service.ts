@@ -59,4 +59,8 @@ export class ViewerEventsService {
     }
     return { viewer, events };
   }
+
+  async getViewerWatchData(webinarId: string, viewerId: string) {
+    return this.viewerEventsRepository.getViewerWatchData(webinarId, viewerId);
+  }
 }
