@@ -66,6 +66,7 @@ jobs:
             --region ${{ env.REGION }} \
             --project ${{ env.PROJECT_ID }} \
             --set-secrets "DATABASE_URL=DATABASE_URL:latest" \
+            --add-cloudsql-instances ${{ vars.GCP_CLOUDSQL_INSTANCE }} \
             --execution-environment gen2 \
             --vpc-egress private-ranges-only \
             --network ${{ vars.GCP_VPC_NETWORK }} \
@@ -186,6 +187,7 @@ jobs:
             --port 3001 \
             --service-account ${{ vars.GCP_SA }} \
             --no-allow-unauthenticated \
+            --add-cloudsql-instances ${{ vars.GCP_CLOUDSQL_INSTANCE }} \
             --vpc-egress private-ranges-only \
             --network ${{ vars.GCP_VPC_NETWORK }} \
             --subnet ${{ vars.GCP_VPC_SUBNET }} \
