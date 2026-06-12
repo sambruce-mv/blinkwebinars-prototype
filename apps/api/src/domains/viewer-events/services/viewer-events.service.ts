@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ViewerEventsRepository } from '../repositories/viewer-events.repository';
 import { PrismaService } from '../../../prisma/prisma.service';
-import type { RecordEventInput, QueryEventsInput } from '@mindvalley-ai-advanced/shared';
+import type { RecordEventInput, QueryEventsInput, FunnelStats } from '@mindvalley-ai-advanced/shared';
 import { ViewerEventType, type Prisma } from '@mindvalley-ai-advanced/database';
 
 @Injectable()
@@ -62,5 +62,58 @@ export class ViewerEventsService {
 
   async getViewerWatchData(webinarId: string, viewerId: string) {
     return this.viewerEventsRepository.getViewerWatchData(webinarId, viewerId);
+  }
+
+  async getFunnelStats(webinarId: string): Promise<FunnelStats> {
+    const rows = await this.viewerEventsRepository.getFunnelEventCounts(webinarId);
+
+    const countByType: Partial<Record<ViewerEventType, number>> = {};
+    for (const row of rows) {
+      const key = row.eventType;
+      countByType[key] = (countByType[key] ?? 0) + 1;
+    }
+
+    const get = (type: ViewerEventType) => countByType[type] ?? 0;
+
+    const stepDefs: Array<{ label: string; eventType: ViewerEventType }> = [
+      { label: 'Quiz started', eventType: ViewerEventType.QUIZ_START },
+      { label: 'Quiz completed', eventType: ViewerEventType.QUIZ_COMPLETE },
+      { label: 'Registered', eventType: ViewerEventType.REGISTER },
+      { label: 'Showed up', eventType: ViewerEventType.SHOWED_UP },
+      { label: 'Watched to completion', eventType: ViewerEventType.COMPLETE },
+      { label: 'CTA clicked', eventType: ViewerEventType.CTA_CLICK },
+    ];
+
+    const topCount = get(ViewerEventType.QUIZ_START);
+    const steps = stepDefs.map((def, idx) => {
+      const count = get(def.eventType);
+      const prevCount = idx === 0 ? count : get(stepDefs[idx - 1].eventType);
+      return {
+        label: def.label,
+        eventType: def.eventType,
+        count,
+        rateFromTop: topCount > 0 ? Math.round((count / topCount) * 100) : 0,
+        rateFromPrev: prevCount > 0 ? Math.round((count / prevCount) * 100) : 0,
+      };
+    });
+
+    const sent = get(ViewerEventType.EMAIL_SENT);
+    const delivered = get(ViewerEventType.EMAIL_DELIVERED);
+    const opened = get(ViewerEventType.EMAIL_OPEN);
+    const clicked = get(ViewerEventType.EMAIL_CLICK);
+
+    return {
+      webinarId,
+      steps,
+      email: {
+        sent,
+        delivered,
+        opened,
+        clicked,
+        deliveryRate: sent > 0 ? Math.round((delivered / sent) * 100) : 0,
+        openRate: delivered > 0 ? Math.round((opened / delivered) * 100) : 0,
+        clickRate: opened > 0 ? Math.round((clicked / opened) * 100) : 0,
+      },
+    };
   }
 }

@@ -13,6 +13,8 @@ import {
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { WebinarsService } from '../services/webinars.service';
 import { AuthGuard } from '../../../common/guards/auth.guard';
+import { RolesGuard } from '../../../common/guards/roles.guard';
+import { Roles } from '../../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../../common/pipes/zod-validation.pipe';
 import {
@@ -153,5 +155,13 @@ export class WebinarsController {
     @CurrentUser() user: { id: string },
   ) {
     return this.webinarsService.setSalesPageConfig(id, dto, user.id);
+  }
+
+  @Get(WEBINARS_ROUTES.FUNNEL_STATS)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  @ApiBearerAuth()
+  async getFunnelStats(@Param('id') id: string) {
+    return this.webinarsService.getFunnelStats(id);
   }
 }

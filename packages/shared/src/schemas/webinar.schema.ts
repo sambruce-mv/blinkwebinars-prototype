@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ViewerEventType, WatchChoice } from '../types/webinar';
+import { paginationSchema } from './common.schema';
 
 export const createWebinarSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
@@ -145,3 +146,6 @@ export type GetStreamUrlInput = z.infer<typeof getStreamUrlSchema>;
 export type ScheduleViewerInput = z.infer<typeof scheduleViewerSchema>;
 export type SetSalesPageConfigInput = z.infer<typeof setSalesPageConfigSchema>;
 export type GetSalesPageInput = z.infer<typeof getSalesPageSchema>;
+
+export const listWebinarViewersSchema = paginationSchema;
+export type ListWebinarViewersInput = z.infer<typeof listWebinarViewersSchema>;

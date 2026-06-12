@@ -50,6 +50,14 @@ export class ViewerEventsRepository {
     return { viewer, events };
   }
 
+  async getFunnelEventCounts(webinarId: string) {
+    return this.prisma.viewerEvent.groupBy({
+      by: ['eventType', 'viewerId'],
+      where: { webinarId },
+      _count: { _all: true },
+    });
+  }
+
   async getViewerWatchData(webinarId: string, viewerId: string) {
     const [progressEvents, completeEvent, sourceEvent] = await Promise.all([
       this.prisma.viewerEvent.findMany({

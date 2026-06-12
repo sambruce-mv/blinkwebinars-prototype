@@ -117,3 +117,38 @@ export interface ViewerEvent {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface FunnelStepData {
+  label: string;
+  eventType: string;
+  count: number;
+  /** Percentage of step-1 viewers who reached this step (0–100) */
+  rateFromTop: number;
+  /** Percentage of previous-step viewers who reached this step (0–100) */
+  rateFromPrev: number;
+}
+
+export interface EmailStats {
+  sent: number;
+  delivered: number;
+  opened: number;
+  clicked: number;
+  deliveryRate: number;
+  openRate: number;
+  clickRate: number;
+}
+
+export interface FunnelStats {
+  webinarId: string;
+  steps: FunnelStepData[];
+  email: EmailStats;
+}
+
+export interface ViewerSummary {
+  id: string;
+  email: string;
+  name: string | null;
+  segment: string | null;
+  watchChoice: WatchChoice | null;
+  createdAt: Date;
+}

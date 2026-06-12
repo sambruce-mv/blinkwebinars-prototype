@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, FileText, FolderOpen, BarChart3, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, FileText, FolderOpen, BarChart3, Video, LogOut } from 'lucide-react';
 import { cn } from '@mindvalley-ai-advanced/ui';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/webinars', label: 'Webinars', icon: Video },
   { href: '/users', label: 'Users', icon: Users },
   { href: '/posts', label: 'Posts', icon: FileText },
   { href: '/documents', label: 'Documents', icon: FolderOpen },

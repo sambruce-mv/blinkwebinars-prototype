@@ -21,4 +21,26 @@ export class ViewersRepository {
   async updateSchedule(id: string, data: Prisma.ViewerUpdateInput) {
     return this.prisma.viewer.update({ where: { id }, data });
   }
+
+  async findManyByWebinar(webinarId: string, page: number, limit: number) {
+    const skip = (page - 1) * limit;
+    const [viewers, total] = await Promise.all([
+      this.prisma.viewer.findMany({
+        where: { webinarId },
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          segment: true,
+          watchChoice: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.viewer.count({ where: { webinarId } }),
+    ]);
+    return [viewers, total] as const;
+  }
 }

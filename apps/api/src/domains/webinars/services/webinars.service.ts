@@ -239,6 +239,14 @@ export class WebinarsService {
     }
   }
 
+  async getFunnelStats(id: string) {
+    const webinar = await this.webinarsRepository.findById(id);
+    if (!webinar) {
+      throw new NotFoundException('Webinar not found');
+    }
+    return this.viewerEventsService.getFunnelStats(id);
+  }
+
   async getLanding(id: string, segment?: string) {
     const webinar = await this.findOne(id);
     const angles = webinar.segmentAngles as Record<string, SegmentAngle> | null;
