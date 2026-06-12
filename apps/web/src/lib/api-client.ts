@@ -12,7 +12,14 @@ import type {
   WebinarListResponseDto,
 } from '@mindvalley-ai-advanced/shared';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+// In the browser use the same-origin proxy route to avoid IAP cross-origin redirects.
+// On the server (SSR / route handlers) call the API directly.
+const API_URL =
+  typeof window !== 'undefined'
+    ? '/api/proxy'
+    : (process.env.SERVER_API_URL ??
+        process.env.NEXT_PUBLIC_API_URL ??
+        'http://localhost:3001/api/v1');
 
 function getAccessToken(): string | null {
   return typeof window !== 'undefined'

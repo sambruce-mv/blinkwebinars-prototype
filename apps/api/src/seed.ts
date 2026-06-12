@@ -3,7 +3,8 @@ import { prisma } from '@mindvalley-ai-advanced/database';
 async function seed() {
   const webinarCount = await prisma.webinar.count();
   if (webinarCount > 0) {
-    console.log('Database already seeded — skipping.');
+    const first = await prisma.webinar.findFirst({ select: { id: true, title: true } });
+    console.log(`Database already seeded — skipping. FEATURED_WEBINAR_ID=${first?.id}`);
     return;
   }
 
