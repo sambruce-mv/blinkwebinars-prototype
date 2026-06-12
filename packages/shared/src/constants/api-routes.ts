@@ -24,4 +24,26 @@ export const API_ROUTES = {
   HEALTH: {
     BASE: '/health',
   },
+  WEBINARS: {
+    BASE: '/webinars',
+    BY_ID: '/webinars/:id',
+    UPLOAD_URL: '/webinars/:id/upload-url',
+    CONFIRM_UPLOAD: '/webinars/:id/confirm-upload',
+    PUBLISH: '/webinars/:id/publish',
+    SEGMENT_ANGLES: '/webinars/:id/segment-angles',
+    LANDING: '/webinars/:id/landing',
+    STREAM_URL: '/webinars/:id/stream-url',
+  },
+  QUIZ: {
+    BASE: '/webinars/:webinarId/quiz',
+    SUBMIT: '/webinars/:webinarId/quiz/submit',
+  },
+  VIEWERS: {
+    BASE: '/webinars/:webinarId/viewers',
+    SCHEDULE: '/webinars/:webinarId/viewers/:viewerId/schedule',
+  },
+  VIEWER_EVENTS: {
+    BASE: '/viewer-events',
+    VIEWER_TIMELINE: '/viewer-events/viewers/:viewerId',
+  },
 } as const;

@@ -2,9 +2,24 @@ import type {
   PostResponseDto,
   PostListResponseDto,
   SearchResponseDto,
+  QuizResponseDto,
+  SubmitQuizResponseDto,
+  RegisterViewerResponseDto,
+  LandingPageResponseDto,
+  VideoStreamUrlResponseDto,
+  ScheduleViewerResponseDto,
+  WebinarResponseDto,
+  WebinarListResponseDto,
 } from '@mindvalley-ai-advanced/shared';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+// In the browser use the same-origin proxy route to avoid IAP cross-origin redirects.
+// On the server (SSR / route handlers) call the API directly.
+const API_URL =
+  typeof window !== 'undefined'
+    ? '/api/proxy'
+    : (process.env.SERVER_API_URL ??
+        process.env.NEXT_PUBLIC_API_URL ??
+        'http://localhost:3001/api/v1');
 
 function getAccessToken(): string | null {
   return typeof window !== 'undefined'
@@ -144,6 +159,60 @@ export const apiClient = {
       }),
     delete: (id: string) =>
       fetchApi<void>(`/posts/${id}`, { method: 'DELETE' }),
+  },
+  webinars: {
+    list: (page = 1, limit = 10) =>
+      fetchApi<WebinarListResponseDto>(`/webinars?page=${page}&limit=${limit}`),
+    get: (id: string) => fetchApi<WebinarResponseDto>(`/webinars/${id}`),
+    getLanding: (webinarId: string, segment?: string) =>
+      fetchApi<LandingPageResponseDto>(
+        `/webinars/${webinarId}/landing${segment ? `?segment=${encodeURIComponent(segment)}` : ''}`,
+      ),
+    getStreamUrl: (id: string, viewerId?: string) =>
+      fetchApi<VideoStreamUrlResponseDto>(
+        `/webinars/${id}/stream-url${viewerId ? `?viewerId=${encodeURIComponent(viewerId)}` : ''}`,
+      ),
+  },
+  quiz: {
+    get: (webinarId: string) =>
+      fetchApi<QuizResponseDto>(`/webinars/${webinarId}/quiz`),
+    submit: (webinarId: string, answers: { questionId: string; optionId: string }[]) =>
+      fetchApi<SubmitQuizResponseDto>(`/webinars/${webinarId}/quiz/submit`, {
+        method: 'POST',
+        body: JSON.stringify({ answers }),
+      }),
+  },
+  viewers: {
+    register: (
+      webinarId: string,
+      data: { name: string; email: string; segment?: string; source?: string; campaign?: string },
+    ) =>
+      fetchApi<RegisterViewerResponseDto>(`/webinars/${webinarId}/viewers`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    schedule: (
+      webinarId: string,
+      viewerId: string,
+      data: { choice: 'WATCH_NOW' | 'WATCH_LATER'; scheduledAt?: string; timezone?: string },
+    ) =>
+      fetchApi<ScheduleViewerResponseDto>(
+        `/webinars/${webinarId}/viewers/${viewerId}/schedule`,
+        { method: 'PATCH', body: JSON.stringify(data) },
+      ),
+  },
+  viewerEvents: {
+    record: (data: {
+      webinarId: string;
+      viewerId?: string;
+      eventType: string;
+      payload?: Record<string, unknown>;
+      occurredAt?: string;
+    }) =>
+      fetchApi<unknown>('/viewer-events', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
   },
   search: (query: string, topK = 5) =>
     fetchApi<SearchResponseDto>('/search', {

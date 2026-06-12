@@ -32,6 +32,45 @@ enum DocumentStatus {
   FAILED
 }
 
+enum WebinarStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum WatchChoice {
+  WATCH_NOW
+  WATCH_LATER
+}
+
+enum ViewerEventType {
+  QUIZ_START
+  ANSWER_SELECTED
+  SEGMENT_ASSIGNED
+  QUIZ_COMPLETE
+  PAGE_VIEW
+  FORM_FOCUS
+  REGISTER
+  SOURCE_ATTRIBUTED
+  WATCH_CHOICE
+  SCHEDULED_AT
+  REMINDER_SENT
+  SHOWED_UP
+  PLAY
+  PAUSE
+  PROGRESS
+  REWATCH
+  DROP_OFF
+  COMPLETE
+  VARIANT_SERVED
+  OFFER_VIEW
+  CTA_CLICK
+  EMAIL_SENT
+  EMAIL_DELIVERED
+  EMAIL_OPEN
+  EMAIL_CLICK
+}
+
 model User {
   id           String       @id @default(uuid())
   email        String       @unique
@@ -45,6 +84,8 @@ model User {
 
   posts     Post[]
   documents Document[]
+  webinars  Webinar[]
+  viewers   Viewer[]
 
   @@map("users")
 }
@@ -82,4 +123,100 @@ model Document {
   @@index([uploadedById])
   @@index([status])
   @@map("documents")
+}
+
+model Webinar {
+  id            String        @id @default(uuid())
+  title         String
+  description   String?
+  hostName      String
+  videoUrl      String?
+  duration      Int?
+  status        WebinarStatus @default(DRAFT)
+  segmentAngles Json?
+  hostId        String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  host          User           @relation(fields: [hostId], references: [id])
+  viewers       Viewer[]
+  events        ViewerEvent[]
+  quizQuestions QuizQuestion[]
+
+  @@index([hostId])
+  @@index([status])
+  @@map("webinars")
+}
+
+model QuizQuestion {
+  id           String   @id @default(uuid())
+  webinarId    String
+  text         String
+  displayOrder Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  webinar Webinar      @relation(fields: [webinarId], references: [id], onDelete: Cascade)
+  options QuizOption[]
+
+  @@index([webinarId])
+  @@map("quiz_questions")
+}
+
+model QuizOption {
+  id           String   @id @default(uuid())
+  questionId   String
+  text         String
+  segmentTag   String
+  displayOrder Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@map("quiz_options")
+}
+
+model Viewer {
+  id        String   @id @default(uuid())
+  email     String
+  name      String?
+  segment     String?
+  watchChoice WatchChoice?
+  scheduledAt DateTime?
+  timezone    String?
+  webinarId   String
+  userId      String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  webinar Webinar       @relation(fields: [webinarId], references: [id])
+  user    User?         @relation(fields: [userId], references: [id])
+  events  ViewerEvent[]
+
+  @@index([webinarId])
+  @@index([userId])
+  @@index([email])
+  @@map("viewers")
+}
+
+model ViewerEvent {
+  id         String          @id @default(uuid())
+  eventType  ViewerEventType
+  payload    Json            @default("{}")
+  occurredAt DateTime        @default(now())
+  webinarId  String
+  viewerId   String?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  webinar Webinar @relation(fields: [webinarId], references: [id])
+  viewer  Viewer? @relation(fields: [viewerId], references: [id])
+
+  @@index([webinarId])
+  @@index([viewerId])
+  @@index([eventType])
+  @@index([occurredAt])
+  @@map("viewer_events")
 }

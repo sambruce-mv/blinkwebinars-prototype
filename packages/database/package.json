@@ -6,28 +6,29 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:migrate:deploy": "prisma migrate deploy",
+    "db:generate": "NODE_OPTIONS='--experimental-require-module' DATABASE_URL='postgresql://localhost/build' prisma generate",
+    "db:migrate": "NODE_OPTIONS='--experimental-require-module' prisma migrate dev",
+    "db:migrate:deploy": "NODE_OPTIONS='--experimental-require-module' prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "db:reset": "prisma migrate reset --force",
-    "db:studio": "prisma studio",
+    "db:reset": "NODE_OPTIONS='--experimental-require-module' prisma migrate reset --force",
+    "db:studio": "NODE_OPTIONS='--experimental-require-module' prisma studio",
     "lint": "prisma-lint",
     "typecheck": "tsc --noEmit"
   },
   "files": [
     "dist",
-    "prisma/schema.prisma"
+    "prisma/schema.prisma",
+    "prisma/migrations"
   ],
   "dependencies": {
     "@prisma/adapter-pg": "^7.7.0",
-    "@prisma/client": "^7.7.0"
+    "@prisma/client": "^7.7.0",
+    "prisma": "^7.7.0"
   },
   "devDependencies": {
     "@mindvalley-ai-advanced/typescript-config": "workspace:*",
     "@types/node": "^22.0.0",
     "dotenv": "^17.4.2",
-    "prisma": "^7.7.0",
     "prisma-lint": "^0.13.1",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
