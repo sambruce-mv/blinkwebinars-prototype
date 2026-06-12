@@ -20,7 +20,22 @@ export function FeaturedWebinar() {
     );
   }
 
-  if (!webinar) return null;
+  if (!webinar) {
+    return (
+      <div className="text-center">
+        <p className="mb-3 text-sm font-medium uppercase tracking-widest text-teal-300">
+          with Vishen Lakhiani
+        </p>
+        <h1 className="mb-6 text-4xl font-bold tracking-tight text-white sm:text-5xl">
+          Discover the Systems for Limitless Living
+        </h1>
+        <p className="mx-auto mb-10 max-w-xl text-base leading-relaxed text-white/60">
+          Join this free masterclass and learn the proven frameworks used by over 10 million people to unlock peak performance, purpose, and joy.
+        </p>
+        <p className="mt-4 text-sm text-white/30">Coming soon — check back shortly.</p>
+      </div>
+    );
+  }
 
   const durationMin = webinar.duration ? Math.round(webinar.duration / 60) : null;
 

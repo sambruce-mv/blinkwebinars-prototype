@@ -37,8 +37,12 @@ RUN pnpm install --frozen-lockfile
 FROM deps AS builder
 COPY --from=pruner /app/out/full/ .
 
-# Build API — turbo's pipeline runs db:generate first, writing the Prisma client
-# to packages/database/generated/client (source tree, not node_modules)
+# prisma generate loads prisma.config.ts which calls env('DATABASE_URL') — it never
+# connects at generate time, but the config loader throws if the var is absent.
+# Provide a dummy value so the build succeeds; the real URL is injected at runtime.
+ARG DATABASE_URL="postgresql://build:build@localhost:5432/build?schema=public"
+ENV DATABASE_URL=$DATABASE_URL
+
 RUN turbo run build --filter=@mindvalley-ai-advanced/api...
 
 # Create production bundle — pnpm deploy includes generated/client automatically
@@ -60,6 +64,9 @@ RUN addgroup --system --gid 1001 nodejs \
     && adduser --system --uid 1001 --ingroup nodejs nestjs
 
 COPY --from=builder --chown=nestjs:nodejs /prod/api .
+COPY --from=builder --chown=nestjs:nodejs /app/apps/api/start.sh .
+COPY --from=builder --chown=nestjs:nodejs /app/apps/api/prisma.config.ts .
+RUN chmod +x start.sh
 
 USER nestjs
 
@@ -69,4 +76,4 @@ ENV HOSTNAME="0.0.0.0"
 
 EXPOSE 3001
 
-CMD ["node", "dist/main"]
+CMD ["sh", "start.sh"]
