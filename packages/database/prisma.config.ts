@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { defineConfig, env } from 'prisma/config';
+import { defineConfig } from 'prisma/config';
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
@@ -8,6 +8,9 @@ export default defineConfig({
     seed: 'tsx prisma/seed.ts',
   },
   datasource: {
-    url: env('DATABASE_URL'),
+    // env() from prisma/config throws if unset, breaking `prisma generate` in CI.
+    // process.env with ?? fallback is safe — generate never connects to the DB.
+    // https://github.com/prisma/prisma/issues/28590
+    url: process.env.DATABASE_URL ?? 'postgresql://localhost:5432/placeholder',
   },
 });
