@@ -13,6 +13,10 @@ import { DocumentsModule } from './domains/documents/documents.module';
 import { SearchModule } from './domains/search/search.module';
 import { HealthModule } from './domains/health/health.module';
 import { TestSeedModule } from './domains/test-seed/test-seed.module';
+import { WebinarsModule } from './domains/webinars/webinars.module';
+import { ViewerEventsModule } from './domains/viewer-events/viewer-events.module';
+import { QuizModule } from './domains/quiz/quiz.module';
+import { ViewersModule } from './domains/viewers/viewers.module';
 import configuration from './config/configuration';
 
 @Module({
@@ -34,6 +38,10 @@ import configuration from './config/configuration';
     DocumentsModule,
     SearchModule,
     HealthModule,
+    WebinarsModule,
+    ViewerEventsModule,
+    QuizModule,
+    ViewersModule,
     ...(process.env.NODE_ENV !== 'production' ? [TestSeedModule] : []),
   ],
 })

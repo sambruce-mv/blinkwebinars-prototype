@@ -1,0 +1,134 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  UsePipes,
+} from '@nestjs/common';
+
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { WebinarsService } from '../services/webinars.service';
+import { AuthGuard } from '../../../common/guards/auth.guard';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { ZodValidationPipe } from '../../../common/pipes/zod-validation.pipe';
+import {
+  createWebinarSchema,
+  updateWebinarSchema,
+  requestUploadUrlSchema,
+  confirmUploadSchema,
+  paginationSchema,
+  setSegmentAnglesSchema,
+  getLandingSchema,
+  getStreamUrlSchema,
+  type SetSegmentAnglesInput,
+  type GetLandingInput,
+  type GetStreamUrlInput,
+} from '@mindvalley-ai-advanced/shared';
+import { WEBINARS_ROUTES } from '../routes/webinars.routes';
+import { CreateWebinarDto } from '../models/create-webinar.dto';
+import { UpdateWebinarDto } from '../models/update-webinar.dto';
+import { RequestUploadUrlDto } from '../models/request-upload-url.dto';
+import { ConfirmUploadDto } from '../models/confirm-upload.dto';
+
+@ApiTags('Webinars')
+@Controller()
+export class WebinarsController {
+  constructor(private readonly webinarsService: WebinarsService) {}
+
+  @Get(WEBINARS_ROUTES.BASE)
+  async findAll(
+    @Query(new ZodValidationPipe(paginationSchema)) query: { page: number; limit: number },
+  ) {
+    return this.webinarsService.findAll(query.page, query.limit);
+  }
+
+  @Get(WEBINARS_ROUTES.BY_ID)
+  async findOne(@Param('id') id: string) {
+    return this.webinarsService.findOne(id);
+  }
+
+  @Post(WEBINARS_ROUTES.BASE)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  @UsePipes(new ZodValidationPipe(createWebinarSchema))
+  async create(
+    @Body() createWebinarDto: CreateWebinarDto,
+    @CurrentUser() user: { uid: string },
+  ) {
+    return this.webinarsService.create(createWebinarDto, user.uid);
+  }
+
+  @Patch(WEBINARS_ROUTES.BY_ID)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  async update(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateWebinarSchema)) updateWebinarDto: UpdateWebinarDto,
+    @CurrentUser() user: { uid: string },
+  ) {
+    return this.webinarsService.update(id, updateWebinarDto, user.uid);
+  }
+
+  @Post(WEBINARS_ROUTES.UPLOAD_URL)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  async requestUploadUrl(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(requestUploadUrlSchema)) dto: RequestUploadUrlDto,
+    @CurrentUser() user: { uid: string },
+  ) {
+    return this.webinarsService.requestUploadUrl(id, dto, user.uid);
+  }
+
+  @Post(WEBINARS_ROUTES.CONFIRM_UPLOAD)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  async confirmUpload(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(confirmUploadSchema)) dto: ConfirmUploadDto,
+    @CurrentUser() user: { uid: string },
+  ) {
+    return this.webinarsService.confirmUpload(id, dto, user.uid);
+  }
+
+  @Post(WEBINARS_ROUTES.PUBLISH)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  async publish(
+    @Param('id') id: string,
+    @CurrentUser() user: { uid: string },
+  ) {
+    return this.webinarsService.publish(id, user.uid);
+  }
+
+  @Patch(WEBINARS_ROUTES.SEGMENT_ANGLES)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  async setSegmentAngles(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(setSegmentAnglesSchema)) dto: SetSegmentAnglesInput,
+    @CurrentUser() user: { uid: string },
+  ) {
+    return this.webinarsService.setSegmentAngles(id, dto, user.uid);
+  }
+
+  @Get(WEBINARS_ROUTES.LANDING)
+  async getLanding(
+    @Param('id') id: string,
+    @Query(new ZodValidationPipe(getLandingSchema)) query: GetLandingInput,
+  ) {
+    return this.webinarsService.getLanding(id, query.segment);
+  }
+
+  @Get(WEBINARS_ROUTES.STREAM_URL)
+  async getStreamUrl(
+    @Param('id') id: string,
+    @Query(new ZodValidationPipe(getStreamUrlSchema)) query: GetStreamUrlInput,
+  ) {
+    return this.webinarsService.getStreamUrl(id, query.viewerId);
+  }
+}

@@ -1,0 +1,10 @@
+export const WEBINARS_ROUTES = {
+  BASE: 'webinars',
+  BY_ID: 'webinars/:id',
+  UPLOAD_URL: 'webinars/:id/upload-url',
+  CONFIRM_UPLOAD: 'webinars/:id/confirm-upload',
+  PUBLISH: 'webinars/:id/publish',
+  SEGMENT_ANGLES: 'webinars/:id/segment-angles',
+  LANDING: 'webinars/:id/landing',
+  STREAM_URL: 'webinars/:id/stream-url',
+} as const;

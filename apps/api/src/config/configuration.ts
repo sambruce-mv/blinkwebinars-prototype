@@ -12,6 +12,9 @@ export default () => ({
     serviceAccountEmail: process.env.GCP_SERVICE_ACCOUNT_EMAIL,
     privateKey: process.env.GCP_PRIVATE_KEY?.replace(/\\n/g, '\n'),
   },
+  gcs: {
+    bucket: process.env.GCS_BUCKET,
+  },
   jwt: {
     secret: process.env.JWT_SECRET,
     refreshSecret: process.env.JWT_REFRESH_SECRET,

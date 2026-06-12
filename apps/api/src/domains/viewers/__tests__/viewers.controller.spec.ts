@@ -1,0 +1,50 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { ViewersController } from '../controllers/viewers.controller';
+import { ViewersService } from '../services/viewers.service';
+import { WatchChoice } from '@mindvalley-ai-advanced/shared';
+
+describe('ViewersController', () => {
+  let controller: ViewersController;
+
+  const mockViewersService = {
+    register: jest.fn(),
+    schedule: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [ViewersController],
+      providers: [{ provide: ViewersService, useValue: mockViewersService }],
+    }).compile();
+
+    controller = module.get<ViewersController>(ViewersController);
+  });
+
+  afterEach(() => jest.clearAllMocks());
+
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
+  describe('register', () => {
+    it('should delegate to service with webinarId and body', async () => {
+      const dto = { name: 'Test User', email: 'test@example.com', segment: 'growth' };
+      const expected = { viewer: { id: 'viewer-1', ...dto } };
+      mockViewersService.register.mockResolvedValue(expected);
+      const result = await controller.register('webinar-1', dto);
+      expect(result).toEqual(expected);
+      expect(mockViewersService.register).toHaveBeenCalledWith('webinar-1', dto);
+    });
+  });
+
+  describe('schedule', () => {
+    it('should delegate to service with webinarId, viewerId, and body', async () => {
+      const dto = { choice: WatchChoice.WATCH_NOW };
+      const expected = { viewer: { id: 'viewer-1', watchChoice: WatchChoice.WATCH_NOW } };
+      mockViewersService.schedule.mockResolvedValue(expected);
+      const result = await controller.schedule('webinar-1', 'viewer-1', dto);
+      expect(result).toEqual(expected);
+      expect(mockViewersService.schedule).toHaveBeenCalledWith('webinar-1', 'viewer-1', dto);
+    });
+  });
+});

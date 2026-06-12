@@ -11,7 +11,7 @@ const toastVariants = cva(
     variants: {
       variant: {
         default: 'border bg-background text-foreground',
-        success: 'border-green-200 bg-green-50 text-green-900',
+        success: 'border-[var(--border-success)] bg-[var(--bg-success)] text-[var(--content-success)]',
         destructive: 'border-destructive/50 bg-destructive text-destructive-foreground',
       },
     },

@@ -6,12 +6,12 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:migrate:deploy": "prisma migrate deploy",
+    "db:generate": "NODE_OPTIONS='--experimental-require-module' DATABASE_URL='postgresql://localhost/build' prisma generate",
+    "db:migrate": "NODE_OPTIONS='--experimental-require-module' prisma migrate dev",
+    "db:migrate:deploy": "NODE_OPTIONS='--experimental-require-module' prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "db:reset": "prisma migrate reset --force",
-    "db:studio": "prisma studio",
+    "db:reset": "NODE_OPTIONS='--experimental-require-module' prisma migrate reset --force",
+    "db:studio": "NODE_OPTIONS='--experimental-require-module' prisma studio",
     "lint": "prisma-lint",
     "typecheck": "tsc --noEmit"
   },
