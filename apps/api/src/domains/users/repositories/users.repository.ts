@@ -13,7 +13,12 @@ export class UsersRepository {
   ) {
     const skip = (page - 1) * limit;
     const where = {
-      ...(search && { email: { contains: search, mode: 'insensitive' as const } }),
+      ...(search && {
+        OR: [
+          { email: { contains: search, mode: 'insensitive' as const } },
+          { displayName: { contains: search, mode: 'insensitive' as const } },
+        ],
+      }),
       ...(role && { role }),
     };
     const [users, total] = await Promise.all([
