@@ -6,6 +6,7 @@ status: discovery
 parent: null
 children:
   - blink-webinars/core-funnel.md
+  - blink-webinars/admin-dashboard.md
   - blink-webinars/live-webinar-experience.md
 created: 2026-06-08
 updated: 2026-06-09
@@ -32,32 +33,37 @@ Current funnel conversion rate: ~2–3% landing page → purchase (to be validat
 
 Blink Webinars is a standalone B2B webinar platform where every stage of the funnel — landing page, pre-webinar quiz, the webinar itself, and the sales page — is dynamically personalized to each viewer using TrueMemory. When a user arrives, they're greeted by name with context from past interactions. When they take a pre-webinar quiz, their answers are classified into memory nodes (health metrics, goals, learning gaps) and used immediately to explain *why this specific webinar is for them*. When they watch, the AI surfaces contextual questions. When they reach the sales page, it reflects back what they said.
 
-The platform is multi-tenant: any company (Ziva Meditation, Emily Fletcher, external coaches) can run their webinars under their own brand as a "network," with their own themes, landing pages, stories, and skills. The underlying memory graph and the personalization engine are shared infrastructure.
+The platform is multi-tenant: any company (Ziva Meditation, Emily Fletcher, external coaches) can run their webinars under their own brand as an Organization, with their own themes, landing pages, stories, and skills. The underlying memory graph and the personalization engine are shared infrastructure.
 
 > **Imported note:** Shaf estimates ~1 month full build. Described potential as "$1.5B revenue because webinars are still working." Existing weather map application architecture can be repurposed.
 
 ## Users
 
-Roles are inherited from BlinkLife and consistent across the BlinkLife / BlinkLearn / BlinkWebinars suite.
+Blink Webinars is multi-tenant. Each tenant is called an **Organization** (Org) — e.g., "Mindvalley", "Ziva Meditation", "Emily Fletcher." Every user belongs to exactly one Organization. Roles exist at two levels: platform-wide and per-Organization.
 
-**`SUPER_ADMIN`** — Blink/Mindvalley platform team. Creates and manages networks, controls platform-wide settings and access.
+### Platform level
 
-**`ADMIN` + `TeamMemberRole.ADMIN` (Network Admin)** — The B2B client (e.g., Ziva Meditation, Emily Fletcher). Manages their network's funnel, branding, email sequences, and billing. Full control within their network scope.
+**`SUPER_ADMIN`** — Blink/Mindvalley platform team. Creates and manages Organizations, controls platform-wide settings and access. Sees across all Orgs. There is typically one Org per B2B client.
 
-**`TeamMemberRole.MEMBER` (Host)** — Presenter within a network. Can upload videos and configure webinar settings (timestamps, questions). Cannot manage network branding, email sequences, or billing. Consistent with BlinkLife's team member model.
+### Organization level (scoped per-Org)
 
-**`USER` — Authenticated viewer** — Existing BlinkLife user with a TrueMemory profile. Watches free webinars. Gets full personalization. The upsell target for BlinkLearn content.
+**Super Admin** — Full control within their Organization: billing, branding, email sequences, all webinars, and team management. Typically the B2B client owner (e.g., Ziva's founder or ops lead).
 
-**Guest viewer (no role — pre-auth state)** — Enters email only, no account yet. Pre-auth memory stored in staging namespace. Gets basic personalization within the session. Memory merges into `USER` profile on authentication.
+**Admin** — Manages webinars and platform configuration within the Org. Can create webinars, configure funnels, view analytics, and manage users. Cannot access billing or Org-level settings.
 
-**`SUPPORT_AGENT`** — Carried over from BlinkLife as-is for help desk access.
+**User (Registered)** — An authenticated viewer with an account. Has engaged with at least one webinar. The primary upsell target for BlinkLearn content. Gets full personalization when TrueMemory is active (Phase 3+).
 
-**Anti-users (explicitly out of scope):**
-- Live-stream hosts (real-time broadcasting not supported in v1)
-- Individual solo creators without a network structure
-- Anyone expecting a ticketed/paid-access webinar model (all webinars are free to watch)
+**Guest** — A visitor who has entered the funnel (started the quiz or submitted their email) but has not created an account. Tracked by session and email. All behavior is captured and attributed. Converts to User (Registered) on sign-up, at which point their session history merges into the authenticated profile.
 
-**Business model note:** Webinars are free. The conversion event (`purchase`) is a viewer buying a BlinkLearn course or program upsold after the webinar. Checkout likely lives in BlinkLearn — this is a dependency to resolve (see Open Questions).
+### Anti-users (explicitly out of scope)
+
+- Live-stream hosts — real-time broadcasting not supported in v1
+- Individual solo creators without an Organization structure
+- Anyone expecting a ticketed or paid-access webinar model — all webinars are free to watch
+
+### Business model note
+
+Webinars are free. The conversion event (`purchase`) is a Guest or User buying a BlinkLearn course upsold on the post-webinar sales page. Checkout lives in BlinkLearn — Phase 1 bridges via UTM redirect (see Open Questions).
 
 ## Core Capabilities
 

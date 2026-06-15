@@ -7,7 +7,7 @@ import { StatsCard } from '@/components/stats-card';
 export default function DashboardPage() {
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-bold">Dashboard</h1>
+      <h1 className="title-bold-6">Dashboard</h1>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatsCard title="Total Users" value="--" icon={<Users className="h-4 w-4" />} />
         <StatsCard title="Total Posts" value="--" icon={<FileText className="h-4 w-4" />} />

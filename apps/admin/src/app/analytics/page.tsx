@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@mindvalley-ai-advance
 export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Analytics</h1>
+      <h1 className="title-bold-6">Analytics</h1>
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>

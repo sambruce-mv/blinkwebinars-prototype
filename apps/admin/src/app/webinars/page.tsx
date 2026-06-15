@@ -44,11 +44,11 @@ export default function WebinarsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Webinars</h1>
+      <h1 className="title-bold-6">Webinars</h1>
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="body-sm text-content-secondary">Loading…</p>
       ) : (
-        <DataTable columns={columns} data={webinars} />
+        <DataTable columns={columns} data={webinars} onRowAction={() => {}} />
       )}
     </div>
   );

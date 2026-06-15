@@ -8,7 +8,7 @@ export default function AdminPostDetailPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-3xl font-bold">Post Moderation</h1>
+      <h1 className="title-bold-6">Post Moderation</h1>
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">

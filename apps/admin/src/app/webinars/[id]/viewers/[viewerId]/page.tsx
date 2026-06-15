@@ -22,7 +22,7 @@ export default function ViewerTimelinePage({ params }: ViewerTimelinePageProps) 
         >
           ← Back to dashboard
         </Link>
-        <h1 className="text-3xl font-bold mt-2">Viewer Timeline</h1>
+        <h1 className="title-bold-6 mt-2">Viewer Timeline</h1>
         {data?.viewer && (
           <p className="text-sm text-muted-foreground mt-1">
             {data.viewer.email}

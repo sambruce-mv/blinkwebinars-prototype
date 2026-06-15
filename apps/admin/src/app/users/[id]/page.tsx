@@ -8,7 +8,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-3xl font-bold">User Details</h1>
+      <h1 className="title-bold-6">User Details</h1>
       <Card>
         <CardHeader>
           <CardTitle>User {id}</CardTitle>
