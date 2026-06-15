@@ -161,7 +161,7 @@ export default function UsersPage() {
     <div className="space-y-6">
       <h1 className="title-bold-6">Users</h1>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 w-full">
         <div className="relative">
           <svg
             className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-content-quaternary"
