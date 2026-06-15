@@ -2,37 +2,86 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { DataTable, type DataTableColumn, type RowAction, Badge } from '@mindvalley-ai-advanced/ui';
+import { DataTable, type DataTableColumn, type RowAction } from '@mindvalley-ai-advanced/ui';
 import type { User } from '@mindvalley-ai-advanced/shared';
-import { useUsers, useDeleteUser } from '@/hooks/use-users';
+import { useUsers, useDeleteUser, useUpdateUserRole } from '@/hooks/use-users';
 
 type Row = User & Record<string, unknown>;
+type UserRole = 'USER' | 'ADMIN' | 'SUPER_ADMIN';
 
-const columns: DataTableColumn<Row>[] = [
-  { key: 'email', header: 'Email' },
-  { key: 'displayName', header: 'Name', render: (u) => (u.displayName as string) || '--' },
-  {
-    key: 'role',
-    header: 'Role',
-    render: (u) => (
-      <Badge variant={u.role === 'ADMIN' ? 'default' : 'secondary'}>{u.role as string}</Badge>
-    ),
-  },
-  { key: 'authProvider', header: 'Provider' },
-  {
-    key: 'createdAt',
-    header: 'Joined',
-    render: (u) => new Date(u.createdAt as string | Date).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
-  },
-];
+const ROLE_LABELS: Record<UserRole, string> = {
+  USER: 'User',
+  ADMIN: 'Admin',
+  SUPER_ADMIN: 'Super Admin',
+};
+
+const ROLE_COLORS: Record<UserRole, string> = {
+  USER: 'text-content-secondary bg-alpha-faint',
+  ADMIN: 'text-primary bg-primary/10',
+  SUPER_ADMIN: 'text-amber-700 bg-amber-50',
+};
+
+function UserAvatar({ photoUrl, displayName, email }: { photoUrl: string | null; displayName: string | null; email: string }) {
+  const text = displayName ?? email;
+  const parts = text.split(/[\s@]/);
+  const initials = parts.length >= 2
+    ? (parts[0][0] + parts[1][0]).toUpperCase()
+    : text.slice(0, 2).toUpperCase();
+
+  if (photoUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={photoUrl}
+        alt={displayName ?? email}
+        className="h-8 w-8 rounded-full object-cover shrink-0"
+      />
+    );
+  }
+
+  return (
+    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary shrink-0" style={{ fontSize: '11px', fontWeight: 600 }}>
+      {initials}
+    </div>
+  );
+}
+
+interface RoleCellProps {
+  user: Row;
+  savingId: string | null;
+  onRoleChange: (id: string, role: UserRole) => void;
+}
+
+function RoleCell({ user, savingId, onRoleChange }: RoleCellProps) {
+  const id = user.id as string;
+  const role = user.role as UserRole;
+  const isSaving = savingId === id;
+
+  return (
+    <div onClick={(e) => e.stopPropagation()}>
+      <select
+        value={role}
+        disabled={isSaving}
+        onChange={(e) => onRoleChange(id, e.target.value as UserRole)}
+        className={`rounded px-2 py-0.5 title-8 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50 ${ROLE_COLORS[role]}`}
+      >
+        <option value="USER">User</option>
+        <option value="ADMIN">Admin</option>
+        <option value="SUPER_ADMIN">Super Admin</option>
+      </select>
+      {isSaving && <span className="ml-2 body-sm text-content-tertiary">Saving…</span>}
+    </div>
+  );
+}
 
 export default function UsersPage() {
   const router = useRouter();
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [role, setRole] = useState<'USER' | 'ADMIN' | ''>('');
+  const [roleFilter, setRoleFilter] = useState<UserRole | ''>('');
   const [page, setPage] = useState(1);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [savingRoleId, setSavingRoleId] = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -45,13 +94,57 @@ export default function UsersPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, role]);
+  }, [debouncedSearch, roleFilter]);
 
-  const { data, isLoading } = useUsers(page, 20, debouncedSearch || undefined, role || undefined);
+  const { data, isLoading } = useUsers(page, 20, debouncedSearch || undefined, roleFilter || undefined);
   const deleteUser = useDeleteUser();
+  const updateRole = useUpdateUserRole();
 
   const users = (data?.users ?? []) as Row[];
   const meta = data?.meta;
+
+  async function handleRoleChange(id: string, role: UserRole) {
+    setSavingRoleId(id);
+    try {
+      await updateRole.mutateAsync({ id, role });
+    } finally {
+      setSavingRoleId(null);
+    }
+  }
+
+  const columns: DataTableColumn<Row>[] = [
+    {
+      key: 'email',
+      header: 'User',
+      render: (u) => (
+        <div className="flex items-center gap-3">
+          <UserAvatar
+            photoUrl={u.photoUrl as string | null}
+            displayName={u.displayName as string | null}
+            email={u.email as string}
+          />
+          <div className="min-w-0">
+            {u.displayName && (
+              <p className="title-8 text-content-primary truncate">{u.displayName as string}</p>
+            )}
+            <p className="body-sm text-content-secondary truncate">{u.email as string}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'role',
+      header: 'Role',
+      render: (u) => (
+        <RoleCell user={u} savingId={savingRoleId} onRoleChange={handleRoleChange} />
+      ),
+    },
+    {
+      key: 'createdAt',
+      header: 'Joined',
+      render: (u) => new Date(u.createdAt as string | Date).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+    },
+  ];
 
   const rowActions: RowAction<Row>[] = [
     { label: 'View', onClick: (u) => router.push(`/users/${u.id as string}`) },
@@ -77,13 +170,14 @@ export default function UsersPage() {
           className="flex h-9 w-64 rounded-sm border border-stroke-light bg-card-base px-3 py-2 body-sm text-content-primary placeholder:text-content-quaternary focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
         <select
-          value={role}
-          onChange={(e) => setRole(e.target.value as 'USER' | 'ADMIN' | '')}
+          value={roleFilter}
+          onChange={(e) => setRoleFilter(e.target.value as UserRole | '')}
           className="flex h-9 rounded-sm border border-stroke-light bg-card-base px-3 py-2 body-sm text-content-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
         >
           <option value="">All roles</option>
           <option value="USER">User</option>
           <option value="ADMIN">Admin</option>
+          <option value="SUPER_ADMIN">Super Admin</option>
         </select>
       </div>
 

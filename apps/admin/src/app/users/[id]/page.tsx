@@ -53,8 +53,8 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               <p className="body-sm text-content-secondary mt-0.5">{user.email}</p>
             )}
             <div className="mt-2 flex items-center gap-2">
-              <Badge variant={user.role === 'ADMIN' ? 'default' : 'secondary'}>
-                {user.role}
+              <Badge variant={user.role === 'SUPER_ADMIN' ? 'warning' : user.role === 'ADMIN' ? 'default' : 'secondary'}>
+                {user.role === 'SUPER_ADMIN' ? 'Super Admin' : user.role}
               </Badge>
               <span className="body-sm text-content-tertiary">{user.authProvider}</span>
             </div>

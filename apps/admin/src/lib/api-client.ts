@@ -131,7 +131,7 @@ interface MeResponse {
 
 export const adminApiClient = {
   users: {
-    list: (page = 1, limit = 20, search?: string, role?: 'USER' | 'ADMIN') => {
+    list: (page = 1, limit = 20, search?: string, role?: 'USER' | 'ADMIN' | 'SUPER_ADMIN') => {
       const params = new URLSearchParams({ page: String(page), limit: String(limit) });
       if (search) params.set('search', search);
       if (role) params.set('role', role);
@@ -149,6 +149,8 @@ export const adminApiClient = {
           eventCount: number;
         }>;
       }>(`/users/${id}/activity`),
+    updateRole: (id: string, role: 'USER' | 'ADMIN' | 'SUPER_ADMIN') =>
+      fetchApi<User>(`/users/${id}/role`, { method: 'PATCH', body: JSON.stringify({ role }) }),
     delete: (id: string) => fetchApi<void>(`/users/${id}`, { method: 'DELETE' }),
   },
   posts: {
