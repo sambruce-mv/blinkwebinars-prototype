@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     adminApiClient.auth
       .me()
       .then((me) => {
-        if (me.role !== 'ADMIN') {
+        if (me.role !== 'ADMIN' && me.role !== 'SUPER_ADMIN') {
           localStorage.removeItem('admin_auth_token');
           localStorage.removeItem('admin_refresh_token');
           setUser(null);
@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('admin_refresh_token', response.refreshToken);
 
     const me = await adminApiClient.auth.me();
-    if (me.role !== 'ADMIN') {
+    if (me.role !== 'ADMIN' && me.role !== 'SUPER_ADMIN') {
       localStorage.removeItem('admin_auth_token');
       localStorage.removeItem('admin_refresh_token');
       throw new Error('Insufficient permissions');
