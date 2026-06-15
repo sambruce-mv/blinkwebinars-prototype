@@ -16,5 +16,6 @@ export {
 export {
   DataTable,
   type DataTableColumn,
+  type RowAction,
 } from './components/data-table';
 export { Toast, type ToastProps } from './components/toast';
