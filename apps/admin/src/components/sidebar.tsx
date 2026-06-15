@@ -21,7 +21,7 @@ export function Sidebar() {
   return (
     <aside className="w-64 border-r border-stroke-light bg-card-base min-h-screen flex flex-col">
       <div className="px-6 py-5">
-        <BlinkLogo width={120} textColor="#003A47" />
+        <BlinkLogo width={150} textColor="#003A47" />
       </div>
       <nav className="flex-1 px-3 space-y-0.5">
         {navItems.map((item) => {
