@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useWebinar, useUpdateWebinar, useDeleteWebinar, usePublishWebinar, useUnpublishWebinar } from '@/hooks/use-webinars';
 import { adminApiClient } from '@/lib/api-client';
+import { Badge } from '@mindvalley-ai-advanced/ui';
 
 const ACCEPTED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime', 'video/x-matroska'] as const;
 type AcceptedVideoType = typeof ACCEPTED_VIDEO_TYPES[number];
@@ -144,9 +145,11 @@ export default function EditWebinarPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="title-bold-6">Edit Webinar</h1>
-          <p className="mt-1 body-sm text-content-secondary">
-            Status: <span className={isPublished ? 'text-emerald-600' : 'text-content-tertiary'}>{webinar.status}</span>
-          </p>
+          <div className="mt-2">
+            <Badge variant={webinar.status === 'PUBLISHED' ? 'success' : webinar.status === 'DRAFT' ? 'warning' : 'secondary'}>
+              {webinar.status}
+            </Badge>
+          </div>
         </div>
         <button
           onClick={() => setConfirmDelete(true)}
@@ -202,8 +205,12 @@ export default function EditWebinarPage() {
 
         <div className="space-y-1.5">
           <label className="title-8 text-content-primary">Video</label>
-          {webinar.videoUrl && (
-            <p className="body-sm text-content-tertiary">A video is already uploaded. Select a new file to replace it.</p>
+          {webinar.videoUrl && !videoFile && (
+            <video
+              src={webinar.videoUrl}
+              controls
+              className="w-full rounded-sm bg-black"
+            />
           )}
           <div
             onClick={() => fileInputRef.current?.click()}
@@ -240,29 +247,41 @@ export default function EditWebinarPage() {
 
         {error && <p className="body-sm text-destructive">{error}</p>}
 
-        <div className="flex gap-3 pt-2">
-          <button
-            onClick={() => router.back()}
-            disabled={busy}
-            className="rounded-sm px-4 py-2 title-8 border border-stroke-light text-content-secondary hover:bg-alpha-faint transition-colors disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={busy}
-            className="rounded-sm px-4 py-2 title-8 border border-stroke-light text-content-primary hover:bg-alpha-faint transition-colors disabled:opacity-50"
-          >
-            {busy && !isSubmitting ? 'Saving…' : 'Save'}
-          </button>
-          <button
-            onClick={handlePublishToggle}
-            disabled={busy || (!isPublished && !webinar.videoUrl && !videoFile)}
-            title={!isPublished && !webinar.videoUrl && !videoFile ? 'Upload a video to publish' : undefined}
-            className="rounded-sm px-4 py-2 title-8 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
-          >
-            {isPublished ? 'Unpublish' : 'Publish'}
-          </button>
+        <div className="flex items-center justify-between gap-3 pt-2">
+          <div className="flex gap-3">
+            <button
+              onClick={() => router.back()}
+              disabled={busy}
+              className="rounded-sm px-4 py-2 title-8 border border-stroke-light text-content-secondary hover:bg-alpha-faint transition-colors disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={busy}
+              className="rounded-sm px-4 py-2 title-8 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+            >
+              {busy ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+          {isPublished ? (
+            <button
+              onClick={handlePublishToggle}
+              disabled={busy}
+              className="rounded-sm px-4 py-2 title-8 border border-stroke-light text-content-secondary hover:bg-alpha-faint transition-colors disabled:opacity-50"
+            >
+              Unpublish
+            </button>
+          ) : (
+            <button
+              onClick={handlePublishToggle}
+              disabled={busy || (!webinar.videoUrl && !videoFile)}
+              title={!webinar.videoUrl && !videoFile ? 'Upload a video to publish' : undefined}
+              className="rounded-sm px-4 py-2 title-8 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+            >
+              Publish
+            </button>
+          )}
         </div>
       </div>
 
