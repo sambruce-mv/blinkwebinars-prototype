@@ -189,6 +189,11 @@ export default function UsersPage() {
           <option value="ADMIN">Admin</option>
           <option value="SUPER_ADMIN">Super Admin</option>
         </select>
+        {meta && (
+          <p className="ml-auto body-sm text-content-tertiary">
+            {meta.total} user{meta.total !== 1 ? 's' : ''}
+          </p>
+        )}
       </div>
 
       {isLoading ? (
