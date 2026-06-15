@@ -102,6 +102,9 @@ async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise
     throw new Error(error?.error?.message || 'API request failed');
   }
 
+  if (response.status === 204 || response.headers.get('content-length') === '0') {
+    return undefined as T;
+  }
   const json = await response.json();
   return json.data ?? json;
 }
