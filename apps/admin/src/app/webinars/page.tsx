@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { DataTable, type DataTableColumn, Badge } from '@mindvalley-ai-advanced/ui';
+import { DataTable, type DataTableColumn, type RowAction, Badge } from '@mindvalley-ai-advanced/ui';
 import type { Webinar } from '@mindvalley-ai-advanced/shared';
 import { useWebinars, useDeleteWebinar } from '@/hooks/use-webinars';
 
@@ -16,27 +16,14 @@ const columns: DataTableColumn<Row>[] = [
     key: 'status',
     header: 'Status',
     render: (w) => {
-      const variant = w.status === 'PUBLISHED' ? 'success' : w.status === 'ARCHIVED' ? 'secondary' : 'default';
+      const variant = w.status === 'PUBLISHED' ? 'success' : w.status === 'DRAFT' ? 'warning' : 'secondary';
       return <Badge variant={variant}>{w.status as string}</Badge>;
     },
   },
   {
     key: 'createdAt',
     header: 'Created',
-    render: (w) => new Date(w.createdAt as string | Date).toLocaleDateString(),
-  },
-  {
-    key: 'dashboard',
-    header: 'Dashboard',
-    render: (w) => (
-      <Link
-        href={`/webinars/${w.id as string}`}
-        onClick={(e) => e.stopPropagation()}
-        className="text-primary underline-offset-4 hover:underline text-xs"
-      >
-        View
-      </Link>
-    ),
+    render: (w) => new Date(w.createdAt as string | Date).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
   },
 ];
 
@@ -47,9 +34,10 @@ export default function WebinarsPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const webinars = (data?.webinars ?? []) as Row[];
 
-  function handleRowAction(webinar: Row) {
-    setConfirmDeleteId(webinar.id as string);
-  }
+  const rowActions: RowAction<Row>[] = [
+    { label: 'Edit', onClick: (w) => router.push(`/webinars/${w.id as string}/edit`) },
+    { label: 'Delete', variant: 'destructive', onClick: (w) => setConfirmDeleteId(w.id as string) },
+  ];
 
   async function handleDelete() {
     if (!confirmDeleteId) return;
@@ -76,7 +64,7 @@ export default function WebinarsPage() {
           columns={columns}
           data={webinars}
           onRowClick={(w) => router.push(`/webinars/${w.id as string}/edit`)}
-          onRowAction={handleRowAction}
+          rowActions={rowActions}
         />
       )}
 
