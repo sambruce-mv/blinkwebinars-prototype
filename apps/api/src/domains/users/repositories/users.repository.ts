@@ -9,7 +9,7 @@ export class UsersRepository {
     page: number,
     limit: number,
     search?: string,
-    role?: 'USER' | 'ADMIN',
+    role?: 'USER' | 'ADMIN' | 'SUPER_ADMIN',
   ) {
     const skip = (page - 1) * limit;
     const where = {
@@ -45,6 +45,10 @@ export class UsersRepository {
       },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  async updateRole(id: string, role: 'USER' | 'ADMIN' | 'SUPER_ADMIN') {
+    return this.prisma.user.update({ where: { id }, data: { role } });
   }
 
   async delete(id: string) {

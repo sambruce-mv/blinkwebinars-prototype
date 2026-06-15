@@ -36,6 +36,8 @@ export class RolesGuard implements CanActivate {
     }
 
     request.dbUser = user;
+    // SUPER_ADMIN satisfies any role requirement
+    if (user.role === 'SUPER_ADMIN') return true;
     return requiredRoles.includes(user.role);
   }
 }

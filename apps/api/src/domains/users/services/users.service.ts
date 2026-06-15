@@ -9,7 +9,7 @@ export class UsersService {
     page: number,
     limit: number,
     search?: string,
-    role?: 'USER' | 'ADMIN',
+    role?: 'USER' | 'ADMIN' | 'SUPER_ADMIN',
   ) {
     const [users, total] = await this.usersRepository.findAll(page, limit, search, role);
     return {
@@ -48,6 +48,11 @@ export class UsersService {
         eventCount: v._count.events,
       })),
     };
+  }
+
+  async updateRole(id: string, role: 'USER' | 'ADMIN' | 'SUPER_ADMIN') {
+    await this.findOne(id);
+    return this.usersRepository.updateRole(id, role);
   }
 
   async remove(id: string) {
