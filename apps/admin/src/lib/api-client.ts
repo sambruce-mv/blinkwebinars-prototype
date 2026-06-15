@@ -131,8 +131,24 @@ interface MeResponse {
 
 export const adminApiClient = {
   users: {
-    list: (page = 1, limit = 20) => fetchApi<{ users: User[]; total: number }>(`/users?page=${page}&limit=${limit}`),
+    list: (page = 1, limit = 20, search?: string, role?: 'USER' | 'ADMIN') => {
+      const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+      if (search) params.set('search', search);
+      if (role) params.set('role', role);
+      return fetchApi<{ users: User[]; meta: { page: number; limit: number; total: number; totalPages: number } }>(`/users?${params.toString()}`);
+    },
     get: (id: string) => fetchApi<User>(`/users/${id}`),
+    getActivity: (id: string) =>
+      fetchApi<{
+        viewers: Array<{
+          id: string;
+          webinarId: string;
+          webinar: { id: string; title: string; hostName: string };
+          watchChoice: string | null;
+          createdAt: string;
+          eventCount: number;
+        }>;
+      }>(`/users/${id}/activity`),
     delete: (id: string) => fetchApi<void>(`/users/${id}`, { method: 'DELETE' }),
   },
   posts: {
