@@ -145,6 +145,30 @@ export class WebinarsService {
     return this.webinarsRepository.update(id, { status: 'PUBLISHED' });
   }
 
+  async unpublish(id: string, userId: string) {
+    const webinar = await this.findOne(id);
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    if (webinar.hostId !== user.id && user.role !== 'ADMIN') {
+      throw new ForbiddenException('You can only unpublish your own webinars');
+    }
+    return this.webinarsRepository.update(id, { status: 'DRAFT' });
+  }
+
+  async delete(id: string, userId: string) {
+    const webinar = await this.findOne(id);
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    if (webinar.hostId !== user.id && user.role !== 'ADMIN') {
+      throw new ForbiddenException('You can only delete your own webinars');
+    }
+    return this.webinarsRepository.delete(id);
+  }
+
   async setSegmentAngles(id: string, input: SetSegmentAnglesInput, userId: string) {
     const webinar = await this.findOne(id);
     const user = await this.prisma.user.findUnique({ where: { id: userId } });

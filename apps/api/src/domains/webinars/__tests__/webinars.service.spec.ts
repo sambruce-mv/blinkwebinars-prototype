@@ -35,6 +35,7 @@ describe('WebinarsService', () => {
     findById: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
+    delete: jest.fn(),
   };
 
   const mockGcsService = {
@@ -125,6 +126,47 @@ describe('WebinarsService', () => {
       await expect(service.publish('webinar-1', 'firebase-uid-1')).rejects.toThrow(
         BadRequestException,
       );
+    });
+  });
+
+  describe('unpublish', () => {
+    it('should throw ForbiddenException when user is not the host', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue({ ...mockWebinar, status: 'PUBLISHED' });
+      mockPrismaService.user.findUnique.mockResolvedValue({ ...mockUser, id: 'other', role: 'USER' });
+      await expect(service.unpublish('webinar-1', 'other-uid')).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should set status back to DRAFT for the host', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue({ ...mockWebinar, status: 'PUBLISHED' });
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
+      mockWebinarsRepository.update.mockResolvedValue({ ...mockWebinar, status: 'DRAFT' });
+      const result = await service.unpublish('webinar-1', 'user-1');
+      expect(mockWebinarsRepository.update).toHaveBeenCalledWith('webinar-1', { status: 'DRAFT' });
+      expect(result.status).toBe('DRAFT');
+    });
+  });
+
+  describe('delete', () => {
+    it('should throw ForbiddenException when user is not the host', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue(mockWebinar);
+      mockPrismaService.user.findUnique.mockResolvedValue({ ...mockUser, id: 'other', role: 'USER' });
+      await expect(service.delete('webinar-1', 'other-uid')).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should delete the webinar for the host', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue(mockWebinar);
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
+      mockWebinarsRepository.delete.mockResolvedValue(mockWebinar);
+      await service.delete('webinar-1', 'user-1');
+      expect(mockWebinarsRepository.delete).toHaveBeenCalledWith('webinar-1');
+    });
+
+    it('should allow ADMIN to delete any webinar', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue(mockWebinar);
+      mockPrismaService.user.findUnique.mockResolvedValue({ ...mockUser, id: 'admin-user', role: 'ADMIN' });
+      mockWebinarsRepository.delete.mockResolvedValue(mockWebinar);
+      await service.delete('webinar-1', 'admin-user');
+      expect(mockWebinarsRepository.delete).toHaveBeenCalledWith('webinar-1');
     });
   });
 

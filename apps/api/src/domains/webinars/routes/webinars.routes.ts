@@ -4,6 +4,7 @@ export const WEBINARS_ROUTES = {
   UPLOAD_URL: 'webinars/:id/upload-url',
   CONFIRM_UPLOAD: 'webinars/:id/confirm-upload',
   PUBLISH: 'webinars/:id/publish',
+  UNPUBLISH: 'webinars/:id/unpublish',
   SEGMENT_ANGLES: 'webinars/:id/segment-angles',
   LANDING: 'webinars/:id/landing',
   STREAM_URL: 'webinars/:id/stream-url',

@@ -155,6 +155,24 @@ export const adminApiClient = {
       fetchApi<{ webinars: Webinar[]; meta: { page: number; limit: number; total: number; totalPages: number } }>(
         `/webinars?page=${page}&limit=${limit}`,
       ),
+    get: (id: string) => fetchApi<Webinar>(`/webinars/${id}`),
+    create: (data: { title: string; hostName: string; description?: string }) =>
+      fetchApi<Webinar>('/webinars', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: { title?: string; hostName?: string; description?: string }) =>
+      fetchApi<Webinar>(`/webinars/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi<void>(`/webinars/${id}`, { method: 'DELETE' }),
+    publish: (id: string) => fetchApi<Webinar>(`/webinars/${id}/publish`, { method: 'POST' }),
+    unpublish: (id: string) => fetchApi<Webinar>(`/webinars/${id}/unpublish`, { method: 'POST' }),
+    requestUploadUrl: (id: string, data: { fileName: string; contentType: string }) =>
+      fetchApi<{ uploadUrl: string; gcsPath: string }>(`/webinars/${id}/upload-url`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    confirmUpload: (id: string, data: { gcsPath: string; duration: number }) =>
+      fetchApi<Webinar>(`/webinars/${id}/confirm-upload`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
     getFunnelStats: (id: string) => fetchApi<FunnelStats>(`/webinars/${id}/funnel-stats`),
   },
   viewers: {

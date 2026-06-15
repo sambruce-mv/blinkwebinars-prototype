@@ -3,11 +3,14 @@ import {
   Get,
   Post,
   Patch,
+  Delete,
   Body,
   Param,
   Query,
   UseGuards,
   UsePipes,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
@@ -109,6 +112,27 @@ export class WebinarsController {
     @CurrentUser() user: { id: string },
   ) {
     return this.webinarsService.publish(id, user.id);
+  }
+
+  @Post(WEBINARS_ROUTES.UNPUBLISH)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  async unpublish(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string },
+  ) {
+    return this.webinarsService.unpublish(id, user.id);
+  }
+
+  @Delete(WEBINARS_ROUTES.BY_ID)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string },
+  ) {
+    await this.webinarsService.delete(id, user.id);
   }
 
   @Patch(WEBINARS_ROUTES.SEGMENT_ANGLES)
