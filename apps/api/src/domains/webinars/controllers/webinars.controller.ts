@@ -8,7 +8,6 @@ import {
   Param,
   Query,
   UseGuards,
-  UsePipes,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -63,9 +62,8 @@ export class WebinarsController {
   @Post(WEBINARS_ROUTES.BASE)
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
-  @UsePipes(new ZodValidationPipe(createWebinarSchema))
   async create(
-    @Body() createWebinarDto: CreateWebinarDto,
+    @Body(new ZodValidationPipe(createWebinarSchema)) createWebinarDto: CreateWebinarDto,
     @CurrentUser() user: { id: string },
   ) {
     return this.webinarsService.create(createWebinarDto, user.id);
