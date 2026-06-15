@@ -5,8 +5,13 @@ import { UsersRepository } from '../repositories/users.repository';
 export class UsersService {
   constructor(private usersRepository: UsersRepository) {}
 
-  async findAll(page: number, limit: number) {
-    const [users, total] = await this.usersRepository.findAll(page, limit);
+  async findAll(
+    page: number,
+    limit: number,
+    search?: string,
+    role?: 'USER' | 'ADMIN',
+  ) {
+    const [users, total] = await this.usersRepository.findAll(page, limit, search, role);
     return {
       users,
       meta: {
@@ -28,6 +33,21 @@ export class UsersService {
 
   async findByFirebaseUid(firebaseUid: string) {
     return this.usersRepository.findByFirebaseUid(firebaseUid);
+  }
+
+  async getUserActivity(id: string) {
+    await this.findOne(id);
+    const viewers = await this.usersRepository.findViewersByUserId(id);
+    return {
+      viewers: viewers.map((v) => ({
+        id: v.id,
+        webinarId: v.webinarId,
+        webinar: v.webinar,
+        watchChoice: v.watchChoice,
+        createdAt: v.createdAt,
+        eventCount: v._count.events,
+      })),
+    };
   }
 
   async remove(id: string) {
