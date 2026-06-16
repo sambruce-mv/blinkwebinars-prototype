@@ -177,6 +177,11 @@ export const adminApiClient = {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       }),
+    google: (idToken: string) =>
+      fetchApi<AuthTokenResponse>('/auth/google', {
+        method: 'POST',
+        body: JSON.stringify({ idToken }),
+      }),
     me: () => fetchApi<MeResponse>('/auth/me'),
   },
   webinars: {

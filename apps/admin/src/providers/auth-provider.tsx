@@ -15,6 +15,7 @@ export interface AuthContextValue {
   user: AdminUser | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (googleIdToken: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -64,6 +65,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(me);
   }, []);
 
+  const loginWithGoogle = useCallback(async (googleIdToken: string) => {
+    const response = await adminApiClient.auth.google(googleIdToken);
+    localStorage.setItem('admin_auth_token', response.accessToken);
+    localStorage.setItem('admin_refresh_token', response.refreshToken);
+
+    const me = await adminApiClient.auth.me();
+    if (me.role !== 'ADMIN' && me.role !== 'SUPER_ADMIN') {
+      localStorage.removeItem('admin_auth_token');
+      localStorage.removeItem('admin_refresh_token');
+      throw new Error('Insufficient permissions');
+    }
+
+    setUser(me);
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem('admin_auth_token');
     localStorage.removeItem('admin_refresh_token');
@@ -71,7 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   );
