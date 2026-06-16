@@ -8,9 +8,10 @@ interface VideoPlayerProps {
   webinarId: string;
   viewerId?: string;
   duration?: number;
+  onComplete?: () => void;
 }
 
-export function VideoPlayer({ src, webinarId, viewerId, duration }: VideoPlayerProps) {
+export function VideoPlayer({ src, webinarId, viewerId, duration, onComplete }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hasPlayedRef = useRef(false);
   const lastTrackedSecondRef = useRef(-1);
@@ -64,7 +65,8 @@ export function VideoPlayer({ src, webinarId, viewerId, duration }: VideoPlayerP
   const handleEnded = useCallback(() => {
     isCompleteRef.current = true;
     record('COMPLETE');
-  }, [record]);
+    onComplete?.();
+  }, [record, onComplete]);
 
   useEffect(() => {
     const handleDropOff = () => {

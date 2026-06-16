@@ -27,6 +27,7 @@ describe('ViewersService', () => {
     findById: jest.fn(),
     findByEmailAndWebinar: jest.fn(),
     updateSchedule: jest.fn(),
+    findManyByWebinar: jest.fn(),
   };
 
   const mockViewerEventsService = {
@@ -182,6 +183,34 @@ describe('ViewersService', () => {
 
       const result = await service.schedule('webinar-1', 'viewer-1', watchNowInput);
       expect(result).toEqual({ viewer: updatedViewer });
+    });
+  });
+
+  describe('findManyByWebinar', () => {
+    const summary = {
+      id: 'viewer-1',
+      email: 'test@example.com',
+      name: 'Test User',
+      segment: 'growth',
+      watchChoice: null,
+      createdAt: new Date(),
+    };
+
+    it('should throw NotFoundException when webinar not found', async () => {
+      mockPrismaService.webinar.findUnique.mockResolvedValue(null);
+      await expect(service.findManyByWebinar('nonexistent', 1, 20)).rejects.toThrow(NotFoundException);
+    });
+
+    it('should return paginated viewers with meta', async () => {
+      mockPrismaService.webinar.findUnique.mockResolvedValue(mockWebinar);
+      mockViewersRepository.findManyByWebinar.mockResolvedValue([[summary], 1]);
+
+      const result = await service.findManyByWebinar('webinar-1', 1, 20);
+
+      expect(result.viewers).toHaveLength(1);
+      expect(result.meta.total).toBe(1);
+      expect(result.meta.totalPages).toBe(1);
+      expect(mockViewersRepository.findManyByWebinar).toHaveBeenCalledWith('webinar-1', 1, 20);
     });
   });
 });

@@ -52,6 +52,7 @@ describe('WebinarsService', () => {
 
   const mockViewerEventsService = {
     record: jest.fn(),
+    getViewerWatchData: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -217,6 +218,143 @@ describe('WebinarsService', () => {
       mockWebinarsRepository.findById.mockResolvedValue({ ...mockWebinar, videoUrl: httpsUrl });
       await service.getStreamUrl('webinar-1');
       expect(mockViewerEventsService.record).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setSalesPageConfig', () => {
+    const salesConfig = {
+      dropdown: { headline: 'Full offer', body: 'You watched it all!', ctaLabel: 'Get it now', ctaUrl: 'https://blinklearn.com/offer' },
+      special: { headline: 'Special offer', body: 'Catch the replay.', ctaLabel: 'Learn more', ctaUrl: 'https://blinklearn.com/special' },
+    };
+
+    it('should throw ForbiddenException when user is not the host', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue(mockWebinar);
+      mockPrismaService.user.findUnique.mockResolvedValue({ ...mockUser, id: 'other', role: 'USER' });
+      await expect(
+        service.setSalesPageConfig('webinar-1', salesConfig, 'other-uid'),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should save sales page config for the host', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue(mockWebinar);
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
+      const updated = { ...mockWebinar, salesPageConfig: salesConfig };
+      mockWebinarsRepository.update.mockResolvedValue(updated);
+      const result = await service.setSalesPageConfig('webinar-1', salesConfig, 'firebase-uid-1');
+      expect(result).toEqual(updated);
+      expect(mockWebinarsRepository.update).toHaveBeenCalledWith(
+        'webinar-1',
+        expect.objectContaining({ salesPageConfig: salesConfig }),
+      );
+    });
+  });
+
+  describe('getSalesPage', () => {
+    const salesConfig = {
+      dropdown: { headline: 'Full offer', body: 'You watched it all!', ctaLabel: 'Get it now', ctaUrl: 'https://blinklearn.com/offer' },
+      special: { headline: 'Special offer', body: 'Catch the replay.', ctaLabel: 'Learn more', ctaUrl: 'https://blinklearn.com/special' },
+    };
+
+    it('should return DROPDOWN variant when viewer watched >=80%', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue({
+        ...mockWebinar,
+        duration: 100,
+        salesPageConfig: salesConfig,
+      });
+      mockViewerEventsService.getViewerWatchData.mockResolvedValue({
+        maxProgressSecond: 85,
+        hasCompleted: false,
+        sourcePayload: null,
+      });
+      mockViewerEventsService.record.mockResolvedValue({});
+
+      const result = await service.getSalesPage('webinar-1', 'viewer-1');
+      expect(result.variant).toBe('DROPDOWN');
+      expect(result.watchDepthPct).toBe(85);
+      expect(result.content.headline).toBe('Full offer');
+      expect(mockViewerEventsService.record).toHaveBeenCalledWith(
+        expect.objectContaining({ eventType: 'VARIANT_SERVED', payload: expect.objectContaining({ variant: 'DROPDOWN' }) }),
+      );
+    });
+
+    it('should return DROPDOWN when viewer has COMPLETE event', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue({
+        ...mockWebinar,
+        duration: 100,
+        salesPageConfig: salesConfig,
+      });
+      mockViewerEventsService.getViewerWatchData.mockResolvedValue({
+        maxProgressSecond: 50,
+        hasCompleted: true,
+        sourcePayload: null,
+      });
+      mockViewerEventsService.record.mockResolvedValue({});
+
+      const result = await service.getSalesPage('webinar-1', 'viewer-1');
+      expect(result.variant).toBe('DROPDOWN');
+      expect(result.watchDepthPct).toBe(100);
+    });
+
+    it('should return SPECIAL variant when viewer watched <80%', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue({
+        ...mockWebinar,
+        duration: 100,
+        salesPageConfig: salesConfig,
+      });
+      mockViewerEventsService.getViewerWatchData.mockResolvedValue({
+        maxProgressSecond: 40,
+        hasCompleted: false,
+        sourcePayload: null,
+      });
+      mockViewerEventsService.record.mockResolvedValue({});
+
+      const result = await service.getSalesPage('webinar-1', 'viewer-1');
+      expect(result.variant).toBe('SPECIAL');
+      expect(result.watchDepthPct).toBe(40);
+      expect(result.content.headline).toBe('Special offer');
+    });
+
+    it('should return SPECIAL with 0% when no viewerId provided', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue({
+        ...mockWebinar,
+        salesPageConfig: salesConfig,
+      });
+
+      const result = await service.getSalesPage('webinar-1');
+      expect(result.variant).toBe('SPECIAL');
+      expect(result.watchDepthPct).toBe(0);
+      expect(mockViewerEventsService.record).not.toHaveBeenCalled();
+    });
+
+    it('should append UTM params to CTA URL when sourcePayload present', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue({
+        ...mockWebinar,
+        duration: 100,
+        salesPageConfig: salesConfig,
+      });
+      mockViewerEventsService.getViewerWatchData.mockResolvedValue({
+        maxProgressSecond: 90,
+        hasCompleted: false,
+        sourcePayload: { source: 'email', campaign: 'summer2026' },
+      });
+      mockViewerEventsService.record.mockResolvedValue({});
+
+      const result = await service.getSalesPage('webinar-1', 'viewer-1');
+      expect(result.content.ctaUrl).toContain('source=email');
+      expect(result.content.ctaUrl).toContain('campaign=summer2026');
+      expect(result.content.ctaUrl).toContain('variant=dropdown');
+      expect(result.content.ctaUrl).toContain('viewer_id=viewer-1');
+    });
+
+    it('should use fallback content when no salesPageConfig set', async () => {
+      mockWebinarsRepository.findById.mockResolvedValue({
+        ...mockWebinar,
+        salesPageConfig: null,
+      });
+
+      const result = await service.getSalesPage('webinar-1');
+      expect(result.content.headline).toBeDefined();
+      expect(result.content.ctaUrl).toContain('blinklearn.com');
     });
   });
 });

@@ -1,7 +1,7 @@
 'use client';
 
-import { use } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { use, useCallback } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { VideoPlayer } from '@/components/webinars/video-player';
 import { apiClient } from '@/lib/api-client';
@@ -12,8 +12,14 @@ interface Props {
 
 export default function WatchPage({ params }: Props) {
   const { id: webinarId } = use(params);
+  const router = useRouter();
   const searchParams = useSearchParams();
   const viewerId = searchParams.get('viewerId') ?? undefined;
+
+  const handleComplete = useCallback(() => {
+    const salesPath = `/webinars/${webinarId}/sales${viewerId ? `?viewerId=${viewerId}` : ''}`;
+    router.push(salesPath);
+  }, [router, webinarId, viewerId]);
 
   const { data: webinar, isLoading: webinarLoading } = useQuery({
     queryKey: ['webinar', webinarId],
@@ -67,6 +73,7 @@ export default function WatchPage({ params }: Props) {
         webinarId={webinarId}
         viewerId={viewerId}
         duration={webinar?.duration ?? undefined}
+        onComplete={handleComplete}
       />
 
       {webinar?.description && (

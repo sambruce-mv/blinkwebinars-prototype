@@ -13,6 +13,8 @@ import {
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { WebinarsService } from '../services/webinars.service';
 import { AuthGuard } from '../../../common/guards/auth.guard';
+import { RolesGuard } from '../../../common/guards/roles.guard';
+import { Roles } from '../../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../../../common/pipes/zod-validation.pipe';
 import {
@@ -24,9 +26,13 @@ import {
   setSegmentAnglesSchema,
   getLandingSchema,
   getStreamUrlSchema,
+  setSalesPageConfigSchema,
+  getSalesPageSchema,
   type SetSegmentAnglesInput,
   type GetLandingInput,
   type GetStreamUrlInput,
+  type SetSalesPageConfigInput,
+  type GetSalesPageInput,
 } from '@mindvalley-ai-advanced/shared';
 import { WEBINARS_ROUTES } from '../routes/webinars.routes';
 import { CreateWebinarDto } from '../models/create-webinar.dto';
@@ -57,9 +63,9 @@ export class WebinarsController {
   @UsePipes(new ZodValidationPipe(createWebinarSchema))
   async create(
     @Body() createWebinarDto: CreateWebinarDto,
-    @CurrentUser() user: { uid: string },
+    @CurrentUser() user: { id: string },
   ) {
-    return this.webinarsService.create(createWebinarDto, user.uid);
+    return this.webinarsService.create(createWebinarDto, user.id);
   }
 
   @Patch(WEBINARS_ROUTES.BY_ID)
@@ -68,9 +74,9 @@ export class WebinarsController {
   async update(
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateWebinarSchema)) updateWebinarDto: UpdateWebinarDto,
-    @CurrentUser() user: { uid: string },
+    @CurrentUser() user: { id: string },
   ) {
-    return this.webinarsService.update(id, updateWebinarDto, user.uid);
+    return this.webinarsService.update(id, updateWebinarDto, user.id);
   }
 
   @Post(WEBINARS_ROUTES.UPLOAD_URL)
@@ -79,9 +85,9 @@ export class WebinarsController {
   async requestUploadUrl(
     @Param('id') id: string,
     @Body(new ZodValidationPipe(requestUploadUrlSchema)) dto: RequestUploadUrlDto,
-    @CurrentUser() user: { uid: string },
+    @CurrentUser() user: { id: string },
   ) {
-    return this.webinarsService.requestUploadUrl(id, dto, user.uid);
+    return this.webinarsService.requestUploadUrl(id, dto, user.id);
   }
 
   @Post(WEBINARS_ROUTES.CONFIRM_UPLOAD)
@@ -90,9 +96,9 @@ export class WebinarsController {
   async confirmUpload(
     @Param('id') id: string,
     @Body(new ZodValidationPipe(confirmUploadSchema)) dto: ConfirmUploadDto,
-    @CurrentUser() user: { uid: string },
+    @CurrentUser() user: { id: string },
   ) {
-    return this.webinarsService.confirmUpload(id, dto, user.uid);
+    return this.webinarsService.confirmUpload(id, dto, user.id);
   }
 
   @Post(WEBINARS_ROUTES.PUBLISH)
@@ -100,9 +106,9 @@ export class WebinarsController {
   @ApiBearerAuth()
   async publish(
     @Param('id') id: string,
-    @CurrentUser() user: { uid: string },
+    @CurrentUser() user: { id: string },
   ) {
-    return this.webinarsService.publish(id, user.uid);
+    return this.webinarsService.publish(id, user.id);
   }
 
   @Patch(WEBINARS_ROUTES.SEGMENT_ANGLES)
@@ -111,9 +117,9 @@ export class WebinarsController {
   async setSegmentAngles(
     @Param('id') id: string,
     @Body(new ZodValidationPipe(setSegmentAnglesSchema)) dto: SetSegmentAnglesInput,
-    @CurrentUser() user: { uid: string },
+    @CurrentUser() user: { id: string },
   ) {
-    return this.webinarsService.setSegmentAngles(id, dto, user.uid);
+    return this.webinarsService.setSegmentAngles(id, dto, user.id);
   }
 
   @Get(WEBINARS_ROUTES.LANDING)
@@ -130,5 +136,32 @@ export class WebinarsController {
     @Query(new ZodValidationPipe(getStreamUrlSchema)) query: GetStreamUrlInput,
   ) {
     return this.webinarsService.getStreamUrl(id, query.viewerId);
+  }
+
+  @Get(WEBINARS_ROUTES.SALES_PAGE)
+  async getSalesPage(
+    @Param('id') id: string,
+    @Query(new ZodValidationPipe(getSalesPageSchema)) query: GetSalesPageInput,
+  ) {
+    return this.webinarsService.getSalesPage(id, query.viewerId);
+  }
+
+  @Patch(WEBINARS_ROUTES.SALES_PAGE)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  async setSalesPageConfig(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(setSalesPageConfigSchema)) dto: SetSalesPageConfigInput,
+    @CurrentUser() user: { id: string },
+  ) {
+    return this.webinarsService.setSalesPageConfig(id, dto, user.id);
+  }
+
+  @Get(WEBINARS_ROUTES.FUNNEL_STATS)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  @ApiBearerAuth()
+  async getFunnelStats(@Param('id') id: string) {
+    return this.webinarsService.getFunnelStats(id);
   }
 }

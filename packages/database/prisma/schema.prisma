@@ -133,8 +133,9 @@ model Webinar {
   videoUrl      String?
   duration      Int?
   status        WebinarStatus @default(DRAFT)
-  segmentAngles Json?
-  hostId        String
+  segmentAngles   Json?
+  salesPageConfig Json?
+  hostId          String
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 

@@ -16,9 +16,12 @@ import type {
   RequestUploadUrlInput,
   ConfirmUploadInput,
   SetSegmentAnglesInput,
+  SetSalesPageConfigInput,
   SegmentAngle,
+  SalesPageConfig,
+  SalesPageVariantContent,
 } from '@mindvalley-ai-advanced/shared';
-import { ViewerEventType } from '@mindvalley-ai-advanced/shared';
+import { ViewerEventType, SalesPageVariant } from '@mindvalley-ai-advanced/shared';
 
 @Injectable()
 export class WebinarsService {
@@ -46,17 +49,17 @@ export class WebinarsService {
     return webinar;
   }
 
-  async create(input: CreateWebinarInput, firebaseUid: string) {
-    const user = await this.prisma.user.findUnique({ where: { firebaseUid } });
+  async create(input: CreateWebinarInput, userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
     }
     return this.webinarsRepository.create({ ...input, hostId: user.id });
   }
 
-  async update(id: string, input: UpdateWebinarInput, firebaseUid: string) {
+  async update(id: string, input: UpdateWebinarInput, userId: string) {
     const webinar = await this.findOne(id);
-    const user = await this.prisma.user.findUnique({ where: { firebaseUid } });
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -70,9 +73,9 @@ export class WebinarsService {
     });
   }
 
-  async requestUploadUrl(id: string, input: RequestUploadUrlInput, firebaseUid: string) {
+  async requestUploadUrl(id: string, input: RequestUploadUrlInput, userId: string) {
     const webinar = await this.findOne(id);
-    const user = await this.prisma.user.findUnique({ where: { firebaseUid } });
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -106,9 +109,9 @@ export class WebinarsService {
     };
   }
 
-  async confirmUpload(id: string, input: ConfirmUploadInput, firebaseUid: string) {
+  async confirmUpload(id: string, input: ConfirmUploadInput, userId: string) {
     const webinar = await this.findOne(id);
-    const user = await this.prisma.user.findUnique({ where: { firebaseUid } });
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -127,9 +130,9 @@ export class WebinarsService {
     });
   }
 
-  async publish(id: string, firebaseUid: string) {
+  async publish(id: string, userId: string) {
     const webinar = await this.findOne(id);
-    const user = await this.prisma.user.findUnique({ where: { firebaseUid } });
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -142,9 +145,9 @@ export class WebinarsService {
     return this.webinarsRepository.update(id, { status: 'PUBLISHED' });
   }
 
-  async setSegmentAngles(id: string, input: SetSegmentAnglesInput, firebaseUid: string) {
+  async setSegmentAngles(id: string, input: SetSegmentAnglesInput, userId: string) {
     const webinar = await this.findOne(id);
-    const user = await this.prisma.user.findUnique({ where: { firebaseUid } });
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -154,6 +157,94 @@ export class WebinarsService {
     return this.webinarsRepository.update(id, {
       segmentAngles: input.segmentAngles as Prisma.InputJsonValue,
     });
+  }
+
+  async setSalesPageConfig(id: string, input: SetSalesPageConfigInput, userId: string) {
+    const webinar = await this.findOne(id);
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    if (webinar.hostId !== user.id && user.role !== 'ADMIN') {
+      throw new ForbiddenException('Only the webinar host or an admin can set the sales page config');
+    }
+    return this.webinarsRepository.update(id, {
+      salesPageConfig: input as Prisma.InputJsonValue,
+    });
+  }
+
+  async getSalesPage(id: string, viewerId?: string) {
+    const webinar = await this.findOne(id);
+    const config = webinar.salesPageConfig as SalesPageConfig | null;
+
+    let watchDepthPct = 0;
+    let variant = SalesPageVariant.SPECIAL;
+    let sourcePayload: Record<string, unknown> | null = null;
+
+    if (viewerId) {
+      const watchData = await this.viewerEventsService.getViewerWatchData(id, viewerId);
+      sourcePayload = watchData.sourcePayload;
+
+      if (watchData.hasCompleted) {
+        watchDepthPct = 100;
+      } else if (webinar.duration && webinar.duration > 0) {
+        watchDepthPct = Math.min(
+          100,
+          Math.round((watchData.maxProgressSecond / webinar.duration) * 100),
+        );
+      }
+
+      variant = watchDepthPct >= 80 ? SalesPageVariant.DROPDOWN : SalesPageVariant.SPECIAL;
+
+      await this.viewerEventsService.record({
+        webinarId: id,
+        viewerId,
+        eventType: ViewerEventType.VARIANT_SERVED,
+        payload: { variant, watchDepthPct },
+      });
+    }
+
+    const variantKey = variant === SalesPageVariant.DROPDOWN ? 'dropdown' : 'special';
+    const baseContent: SalesPageVariantContent = config?.[variantKey] ?? {
+      headline: 'Take your learning further',
+      body: 'Discover more with BlinkLearn.',
+      ctaLabel: 'Explore BlinkLearn',
+      ctaUrl: 'https://www.blinklearn.com',
+    };
+
+    const ctaUrl = this.buildCtaUrl(baseContent.ctaUrl, {
+      source: typeof sourcePayload?.source === 'string' ? sourcePayload.source : undefined,
+      campaign: typeof sourcePayload?.campaign === 'string' ? sourcePayload.campaign : undefined,
+      variant: variantKey,
+      viewer_id: viewerId,
+    });
+
+    return { variant, watchDepthPct, content: { ...baseContent, ctaUrl } };
+  }
+
+  private buildCtaUrl(
+    base: string,
+    params: Record<string, string | undefined>,
+  ): string {
+    try {
+      const url = new URL(base);
+      for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined) {
+          url.searchParams.set(key, value);
+        }
+      }
+      return url.toString();
+    } catch {
+      return base;
+    }
+  }
+
+  async getFunnelStats(id: string) {
+    const webinar = await this.webinarsRepository.findById(id);
+    if (!webinar) {
+      throw new NotFoundException('Webinar not found');
+    }
+    return this.viewerEventsService.getFunnelStats(id);
   }
 
   async getLanding(id: string, segment?: string) {

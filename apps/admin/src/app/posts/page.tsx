@@ -26,7 +26,7 @@ export default function AdminPostsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Posts Moderation</h1>
+      <h1 className="title-bold-6">Posts Moderation</h1>
       <DataTable columns={columns} data={posts} />
     </div>
   );

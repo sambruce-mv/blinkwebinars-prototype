@@ -8,6 +8,7 @@ import type {
   LandingPageResponseDto,
   VideoStreamUrlResponseDto,
   ScheduleViewerResponseDto,
+  SalesPageResponseDto,
   WebinarResponseDto,
   WebinarListResponseDto,
 } from '@mindvalley-ai-advanced/shared';
@@ -171,6 +172,10 @@ export const apiClient = {
     getStreamUrl: (id: string, viewerId?: string) =>
       fetchApi<VideoStreamUrlResponseDto>(
         `/webinars/${id}/stream-url${viewerId ? `?viewerId=${encodeURIComponent(viewerId)}` : ''}`,
+      ),
+    getSalesPage: (id: string, viewerId?: string) =>
+      fetchApi<SalesPageResponseDto>(
+        `/webinars/${id}/sales-page${viewerId ? `?viewerId=${encodeURIComponent(viewerId)}` : ''}`,
       ),
   },
   quiz: {

@@ -2,6 +2,11 @@ import type {
   User,
   Post,
   Document,
+  Webinar,
+  FunnelStats,
+  ViewerSummary,
+  ViewerEvent,
+  Viewer,
 } from '@mindvalley-ai-advanced/shared';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -144,5 +149,22 @@ export const adminApiClient = {
         body: JSON.stringify({ email, password }),
       }),
     me: () => fetchApi<MeResponse>('/auth/me'),
+  },
+  webinars: {
+    list: (page = 1, limit = 20) =>
+      fetchApi<{ webinars: Webinar[]; meta: { page: number; limit: number; total: number; totalPages: number } }>(
+        `/webinars?page=${page}&limit=${limit}`,
+      ),
+    getFunnelStats: (id: string) => fetchApi<FunnelStats>(`/webinars/${id}/funnel-stats`),
+  },
+  viewers: {
+    listByWebinar: (webinarId: string, page = 1, limit = 20) =>
+      fetchApi<{ viewers: ViewerSummary[]; meta: { page: number; limit: number; total: number; totalPages: number } }>(
+        `/webinars/${webinarId}/viewers?page=${page}&limit=${limit}`,
+      ),
+    getTimeline: (viewerId: string) =>
+      fetchApi<{ viewer: Viewer; events: ViewerEvent[] }>(
+        `/viewer-events/viewer/${viewerId}/timeline`,
+      ),
   },
 };

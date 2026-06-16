@@ -2,6 +2,12 @@
 
 @import "tailwindcss";
 
+/* Scan this package's own components so Tailwind generates utilities for
+   classes used in packages/ui/src/ (e.g. text-body-sm, text-title-8,
+   hover:bg-alpha-faint). Without this, auto-detection only covers the
+   consuming app's src directory, missing utility classes from this package. */
+@source ".";
+
 /* ══════════════════════════════════════════════════════════════════════
  * TIER 1 — CORE COLOR PRIMITIVES
  * Raw palette values. No semantic meaning — consumed by T2 tokens only.
@@ -770,6 +776,18 @@
   --shadow-modal:    var(--shadow-modal);
 
   --font-sans: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Semantic token aliases — creates bg-card-base, bg-alpha-*, text-content-*, border-stroke-* utilities */
+  --color-card-base:          var(--surface-elevated);
+  --color-alpha-faint:        var(--bg-alpha-faint);
+  --color-alpha-subtle:       var(--bg-alpha-subtle);
+  --color-content-primary:    var(--content-primary);
+  --color-content-secondary:  var(--content-secondary);
+  --color-content-tertiary:   var(--content-tertiary);
+  --color-content-quaternary: var(--content-quaternary);
+  --color-stroke-light:       var(--border-light);
+  --color-stroke-medium:      var(--border-medium);
+  --color-stroke-strong:      var(--border-strong);
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -850,6 +868,9 @@
   .body-bold       { font-weight: 700; font-size: var(--font-size-400); line-height: var(--line-height-22); letter-spacing: var(--letter-spacing-wide); --body-paragraph-spacing: var(--paragraph-spacing-normal); --body-list-spacing: var(--list-spacing-small); }
   .body-small      { font-weight: 400; font-size: var(--font-size-350); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-wide); --body-paragraph-spacing: var(--paragraph-spacing-normal); --body-list-spacing: var(--list-spacing-small); }
   .body-small-bold { font-weight: 700; font-size: var(--font-size-350); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-wide); --body-paragraph-spacing: var(--paragraph-spacing-normal); --body-list-spacing: var(--list-spacing-small); }
+  .body-sm         { font-weight: 400; font-size: var(--font-size-350); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-wide); }
+  .text-body-sm    { font-weight: 400; font-size: var(--font-size-350); line-height: var(--line-height-20); letter-spacing: var(--letter-spacing-wide); }
+  .text-title-8    { font-weight: 500; font-size: var(--font-size-350); line-height: var(--line-height-18); letter-spacing: var(--letter-spacing-medium); }
   .body-xs         { font-weight: 400; font-size: var(--font-size-300); line-height: var(--line-height-16); letter-spacing: var(--letter-spacing-wide); --body-paragraph-spacing: var(--paragraph-spacing-normal); --body-list-spacing: var(--list-spacing-small); }
   .body-2xs        { font-weight: 400; font-size: var(--font-size-250); line-height: var(--line-height-15); letter-spacing: var(--letter-spacing-wide); --body-paragraph-spacing: var(--paragraph-spacing-normal); --body-list-spacing: var(--list-spacing-xs); }
   .body-3xs        { font-weight: 400; font-size: var(--font-size-200); line-height: var(--line-height-12); letter-spacing: var(--letter-spacing-wide); --body-paragraph-spacing: var(--paragraph-spacing-normal); --body-list-spacing: var(--list-spacing-xs); }

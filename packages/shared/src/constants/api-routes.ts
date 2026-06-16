@@ -33,6 +33,7 @@ export const API_ROUTES = {
     SEGMENT_ANGLES: '/webinars/:id/segment-angles',
     LANDING: '/webinars/:id/landing',
     STREAM_URL: '/webinars/:id/stream-url',
+    SALES_PAGE: '/webinars/:id/sales-page',
   },
   QUIZ: {
     BASE: '/webinars/:webinarId/quiz',

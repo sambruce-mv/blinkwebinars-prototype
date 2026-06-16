@@ -50,6 +50,18 @@ export class ViewersService {
     return { viewer };
   }
 
+  async findManyByWebinar(webinarId: string, page: number, limit: number) {
+    const webinar = await this.prisma.webinar.findUnique({ where: { id: webinarId } });
+    if (!webinar) {
+      throw new NotFoundException('Webinar not found');
+    }
+    const [viewers, total] = await this.viewersRepository.findManyByWebinar(webinarId, page, limit);
+    return {
+      viewers,
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
   async schedule(webinarId: string, viewerId: string, input: ScheduleViewerInput) {
     const viewer = await this.viewersRepository.findById(viewerId);
     if (!viewer || viewer.webinarId !== webinarId) {

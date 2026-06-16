@@ -15,7 +15,7 @@ export function FeaturedWebinar({ initialWebinar }: FeaturedWebinarProps) {
 
   // Prefer the live webinar ID; fall back to the baked-in env var.
   const featuredId = process.env.NEXT_PUBLIC_FEATURED_WEBINAR_ID;
-  const quizHref = `/webinars/${webinar?.id ?? featuredId ?? 'featured'}/quiz`;
+  const quizHref = `/webinars/${webinar?.id || featuredId || 'featured'}/quiz`;
   const hostName = webinar?.hostName ?? 'Vishen Lakhiani';
   const title = webinar?.title ?? 'The 6 Phases of Meditation';
   const description =

@@ -14,6 +14,23 @@ export interface SegmentAngle {
   promise: string;
 }
 
+export enum SalesPageVariant {
+  DROPDOWN = 'DROPDOWN',
+  SPECIAL = 'SPECIAL',
+}
+
+export interface SalesPageVariantContent {
+  headline: string;
+  body: string;
+  ctaLabel: string;
+  ctaUrl: string;
+}
+
+export interface SalesPageConfig {
+  dropdown: SalesPageVariantContent;
+  special: SalesPageVariantContent;
+}
+
 export enum ViewerEventType {
   QUIZ_START = 'QUIZ_START',
   ANSWER_SELECTED = 'ANSWER_SELECTED',
@@ -51,6 +68,7 @@ export interface Webinar {
   duration: number | null;
   status: WebinarStatus;
   segmentAngles: Record<string, SegmentAngle> | null;
+  salesPageConfig: SalesPageConfig | null;
   hostId: string;
   createdAt: Date;
   updatedAt: Date;
@@ -98,4 +116,39 @@ export interface ViewerEvent {
   viewerId: string | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface FunnelStepData {
+  label: string;
+  eventType: string;
+  count: number;
+  /** Percentage of step-1 viewers who reached this step (0–100) */
+  rateFromTop: number;
+  /** Percentage of previous-step viewers who reached this step (0–100) */
+  rateFromPrev: number;
+}
+
+export interface EmailStats {
+  sent: number;
+  delivered: number;
+  opened: number;
+  clicked: number;
+  deliveryRate: number;
+  openRate: number;
+  clickRate: number;
+}
+
+export interface FunnelStats {
+  webinarId: string;
+  steps: FunnelStepData[];
+  email: EmailStats;
+}
+
+export interface ViewerSummary {
+  id: string;
+  email: string;
+  name: string | null;
+  segment: string | null;
+  watchChoice: WatchChoice | null;
+  createdAt: Date;
 }

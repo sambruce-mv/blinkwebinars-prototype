@@ -1,8 +1,16 @@
-import { Controller, Post, Patch, Body, Param } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Post, Patch, Body, Param, Query, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { ViewersService } from '../services/viewers.service';
+import { AuthGuard } from '../../../common/guards/auth.guard';
+import { RolesGuard } from '../../../common/guards/roles.guard';
+import { Roles } from '../../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../../common/pipes/zod-validation.pipe';
-import { registerViewerSchema, scheduleViewerSchema } from '@mindvalley-ai-advanced/shared';
+import {
+  registerViewerSchema,
+  scheduleViewerSchema,
+  listWebinarViewersSchema,
+  type ListWebinarViewersInput,
+} from '@mindvalley-ai-advanced/shared';
 import { VIEWERS_ROUTES } from '../routes/viewers.routes';
 import { RegisterViewerDto } from '../models/register-viewer.dto';
 import { ScheduleViewerDto } from '../models/schedule-viewer.dto';
@@ -11,6 +19,17 @@ import { ScheduleViewerDto } from '../models/schedule-viewer.dto';
 @Controller()
 export class ViewersController {
   constructor(private readonly viewersService: ViewersService) {}
+
+  @Get(VIEWERS_ROUTES.BASE)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  @ApiBearerAuth()
+  async findMany(
+    @Param('webinarId') webinarId: string,
+    @Query(new ZodValidationPipe(listWebinarViewersSchema)) query: ListWebinarViewersInput,
+  ) {
+    return this.viewersService.findManyByWebinar(webinarId, query.page, query.limit);
+  }
 
   @Post(VIEWERS_ROUTES.BASE)
   async register(
