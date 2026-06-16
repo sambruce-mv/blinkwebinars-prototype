@@ -51,6 +51,14 @@ async function refreshAccessToken(): Promise<string | null> {
   }
 }
 
+function mergeEnvelope<T>(json: { data: unknown; meta?: unknown; error?: unknown }): T {
+  const data = json.data ?? json;
+  if (json.meta !== undefined && data !== null && typeof data === 'object' && !Array.isArray(data)) {
+    return { ...(data as object), meta: json.meta } as T;
+  }
+  return data as T;
+}
+
 async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = getAccessToken();
 
@@ -89,7 +97,7 @@ async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise
       }
 
       const json = await retryResponse.json();
-      return json.data ?? json;
+      return mergeEnvelope<T>(json);
     }
 
     localStorage.removeItem('admin_auth_token');
@@ -106,7 +114,7 @@ async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise
     return undefined as T;
   }
   const json = await response.json();
-  return json.data ?? json;
+  return mergeEnvelope<T>(json);
 }
 
 interface AuthTokenResponse {
