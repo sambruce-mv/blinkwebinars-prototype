@@ -19,13 +19,18 @@ export class HttpExceptionFilter implements ExceptionFilter {
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'Internal server error';
     let code = 'INTERNAL_ERROR';
+    const extra: Record<string, unknown> = {};
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const exceptionResponse = exception.getResponse();
-      message = typeof exceptionResponse === 'string'
-        ? exceptionResponse
-        : (exceptionResponse as Record<string, unknown>).message as string || exception.message;
+      if (typeof exceptionResponse === 'string') {
+        message = exceptionResponse;
+      } else {
+        const r = exceptionResponse as Record<string, unknown>;
+        message = (r.message as string) || exception.message;
+        if (r.errors) extra.errors = r.errors;
+      }
       code = HttpStatus[status] || 'UNKNOWN_ERROR';
     }
 
@@ -42,6 +47,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         message,
         code,
         statusCode: status,
+        ...extra,
       },
     });
   }

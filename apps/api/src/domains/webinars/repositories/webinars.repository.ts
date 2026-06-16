@@ -44,4 +44,8 @@ export class WebinarsRepository {
   async update(id: string, data: Prisma.WebinarUncheckedUpdateInput) {
     return this.prisma.webinar.update({ where: { id }, data });
   }
+
+  async delete(id: string) {
+    return this.prisma.webinar.delete({ where: { id } });
+  }
 }

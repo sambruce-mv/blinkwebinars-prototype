@@ -51,6 +51,14 @@ async function refreshAccessToken(): Promise<string | null> {
   }
 }
 
+function mergeEnvelope<T>(json: { data: unknown; meta?: unknown; error?: unknown }): T {
+  const data = json.data ?? json;
+  if (json.meta !== undefined && data !== null && typeof data === 'object' && !Array.isArray(data)) {
+    return { ...(data as object), meta: json.meta } as T;
+  }
+  return data as T;
+}
+
 async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = getAccessToken();
 
@@ -89,7 +97,7 @@ async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise
       }
 
       const json = await retryResponse.json();
-      return json.data ?? json;
+      return mergeEnvelope<T>(json);
     }
 
     localStorage.removeItem('admin_auth_token');
@@ -102,8 +110,11 @@ async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise
     throw new Error(error?.error?.message || 'API request failed');
   }
 
+  if (response.status === 204 || response.headers.get('content-length') === '0') {
+    return undefined as T;
+  }
   const json = await response.json();
-  return json.data ?? json;
+  return mergeEnvelope<T>(json);
 }
 
 interface AuthTokenResponse {
@@ -128,8 +139,26 @@ interface MeResponse {
 
 export const adminApiClient = {
   users: {
-    list: (page = 1, limit = 20) => fetchApi<{ users: User[]; total: number }>(`/users?page=${page}&limit=${limit}`),
+    list: (page = 1, limit = 20, search?: string, role?: 'USER' | 'ADMIN' | 'SUPER_ADMIN') => {
+      const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+      if (search) params.set('search', search);
+      if (role) params.set('role', role);
+      return fetchApi<{ users: User[]; meta: { page: number; limit: number; total: number; totalPages: number } }>(`/users?${params.toString()}`);
+    },
     get: (id: string) => fetchApi<User>(`/users/${id}`),
+    getActivity: (id: string) =>
+      fetchApi<{
+        viewers: Array<{
+          id: string;
+          webinarId: string;
+          webinar: { id: string; title: string; hostName: string };
+          watchChoice: string | null;
+          createdAt: string;
+          eventCount: number;
+        }>;
+      }>(`/users/${id}/activity`),
+    updateRole: (id: string, role: 'USER' | 'ADMIN' | 'SUPER_ADMIN') =>
+      fetchApi<User>(`/users/${id}/role`, { method: 'PATCH', body: JSON.stringify({ role }) }),
     delete: (id: string) => fetchApi<void>(`/users/${id}`, { method: 'DELETE' }),
   },
   posts: {
@@ -148,6 +177,11 @@ export const adminApiClient = {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       }),
+    google: (idToken: string) =>
+      fetchApi<AuthTokenResponse>('/auth/google', {
+        method: 'POST',
+        body: JSON.stringify({ idToken }),
+      }),
     me: () => fetchApi<MeResponse>('/auth/me'),
   },
   webinars: {
@@ -155,6 +189,24 @@ export const adminApiClient = {
       fetchApi<{ webinars: Webinar[]; meta: { page: number; limit: number; total: number; totalPages: number } }>(
         `/webinars?page=${page}&limit=${limit}`,
       ),
+    get: (id: string) => fetchApi<Webinar>(`/webinars/${id}`),
+    create: (data: { title: string; hostName: string; description?: string }) =>
+      fetchApi<Webinar>('/webinars', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: { title?: string; hostName?: string; description?: string }) =>
+      fetchApi<Webinar>(`/webinars/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+    delete: (id: string) => fetchApi<void>(`/webinars/${id}`, { method: 'DELETE' }),
+    publish: (id: string) => fetchApi<Webinar>(`/webinars/${id}/publish`, { method: 'POST' }),
+    unpublish: (id: string) => fetchApi<Webinar>(`/webinars/${id}/unpublish`, { method: 'POST' }),
+    requestUploadUrl: (id: string, data: { fileName: string; contentType: string }) =>
+      fetchApi<{ uploadUrl: string; gcsPath: string }>(`/webinars/${id}/upload-url`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    confirmUpload: (id: string, data: { gcsPath: string; duration: number }) =>
+      fetchApi<Webinar>(`/webinars/${id}/confirm-upload`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
     getFunnelStats: (id: string) => fetchApi<FunnelStats>(`/webinars/${id}/funnel-stats`),
   },
   viewers: {

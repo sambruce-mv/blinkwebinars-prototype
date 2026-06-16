@@ -4,7 +4,7 @@ interface BlinkLogoProps {
   width?: number;
 }
 
-export function BlinkLogo({ className, textColor = '#003A47', width = 140 }: BlinkLogoProps) {
+export function BlinkLogo({ className, textColor = '#003A47', width = 150 }: BlinkLogoProps) {
   const height = Math.round((31 / 210) * width);
   return (
     <svg
