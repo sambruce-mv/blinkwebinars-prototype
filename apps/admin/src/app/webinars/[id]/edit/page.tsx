@@ -288,7 +288,7 @@ export default function EditWebinarPage() {
       {confirmDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-card-base rounded-md border border-stroke-light p-6 w-full max-w-sm space-y-4 shadow-lg">
-            <p className="title-8 text-content-primary">Delete "{webinar.title}"?</p>
+            <p className="title-8 text-content-primary">Delete &ldquo;{webinar.title}&rdquo;?</p>
             <p className="body-sm text-content-secondary">This action cannot be undone.</p>
             <div className="flex gap-3 justify-end">
               <button

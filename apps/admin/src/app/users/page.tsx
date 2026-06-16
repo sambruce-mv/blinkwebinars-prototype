@@ -9,11 +9,6 @@ import { useUsers, useDeleteUser, useUpdateUserRole } from '@/hooks/use-users';
 type Row = User & Record<string, unknown>;
 type UserRole = 'USER' | 'ADMIN' | 'SUPER_ADMIN';
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  USER: 'User',
-  ADMIN: 'Admin',
-  SUPER_ADMIN: 'Super Admin',
-};
 
 const ROLE_COLORS: Record<UserRole, string> = {
   USER: 'text-content-secondary bg-alpha-faint',

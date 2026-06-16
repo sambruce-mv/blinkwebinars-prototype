@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Users, FileText, FolderOpen, BarChart3, Video, ChevronRight, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, BarChart3, Video, ChevronRight, LogOut } from 'lucide-react';
 import { cn } from '@mindvalley-ai-advanced/ui';
 import { BlinkLogo } from './blink-logo';
 import { useAuth } from '@/hooks/use-auth';
@@ -12,8 +12,6 @@ const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/webinars', label: 'Webinars', icon: Video },
   { href: '/users', label: 'Users', icon: Users },
-  { href: '/posts', label: 'Posts', icon: FileText },
-  { href: '/documents', label: 'Documents', icon: FolderOpen },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
 ];
 
