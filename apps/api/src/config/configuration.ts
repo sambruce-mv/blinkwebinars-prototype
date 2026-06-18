@@ -1,5 +1,8 @@
 export default () => ({
   port: parseInt(process.env.PORT || '3001', 10),
+  app: {
+    url: process.env.APP_URL || 'http://localhost',
+  },
   database: {
     url: process.env.DATABASE_URL,
   },

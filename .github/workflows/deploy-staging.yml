@@ -201,7 +201,7 @@ jobs:
             --max-instances 100 \
             --cpu-boost \
             --no-cpu-throttling \
-            --set-env-vars "^|^NODE_ENV=production|GCP_PROJECT_ID=${{ vars.GCP_PROJECT_ID }}|REDIS_URL=${{ vars.REDIS_URL }}|GCS_BUCKET=${{ vars.GCS_BUCKET }}|PINECONE_INDEX=${{ vars.PINECONE_INDEX }}" \
+            --set-env-vars "^|^NODE_ENV=production|GCP_PROJECT_ID=${{ vars.GCP_PROJECT_ID }}|REDIS_URL=${{ vars.REDIS_URL }}|GCS_BUCKET=${{ vars.GCS_BUCKET }}|PINECONE_INDEX=${{ vars.PINECONE_INDEX }}|APP_URL=https://blinkwebinars-api.mvstg.com" \
             --update-secrets "DATABASE_URL=DATABASE_URL:latest,JWT_SECRET=JWT_SECRET:latest,JWT_REFRESH_SECRET=JWT_REFRESH_SECRET:latest,GCP_API_KEY=GCP_API_KEY:latest,ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest,DEEPGRAM_API_KEY=DEEPGRAM_API_KEY:latest,OPENAI_API_KEY=OPENAI_API_KEY:latest,PINECONE_API_KEY=PINECONE_API_KEY:latest"
 
       - name: Show Cloud Run URL

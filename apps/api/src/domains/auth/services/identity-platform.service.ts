@@ -40,11 +40,13 @@ export class IdentityPlatformService {
   private readonly logger = new Logger(IdentityPlatformService.name);
   private readonly apiKey: string;
   private readonly projectId: string;
+  private readonly appUrl: string;
   private readonly googleAuth: GoogleAuth;
 
   constructor(private configService: ConfigService) {
     this.apiKey = this.configService.get<string>('gcp.apiKey', '');
     this.projectId = this.configService.get<string>('gcp.projectId', '');
+    this.appUrl = this.configService.get<string>('app.url', 'http://localhost');
 
     const serviceAccountEmail = this.configService.get<string>(
       'gcp.serviceAccountEmail',
@@ -133,7 +135,7 @@ export class IdentityPlatformService {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         postBody: `id_token=${googleIdToken}&providerId=google.com`,
-        requestUri: 'http://localhost',
+        requestUri: this.appUrl,
         returnIdpCredential: true,
         returnSecureToken: true,
       }),
