@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blink Webinars · Townhall 2026</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --bg-alt:#f5f5f7;
+    --ink:#1d1d1f;
+    --gray:#6e6e73;
+    --gray-2:#86868b;
+    --line:#e3e3e6;
+    --line-strong:#d2d2d7;
+    --teal:#009691;
+    --teal-light:rgba(0,150,145,.08);
+    --teal-glow:rgba(0,150,145,.18);
+    --radius:22px;
+    --maxw:960px;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;letter-spacing:-.01em}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px}
+  .narrow{max-width:640px;margin:0 auto}
+
+  /* NAV */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+  .nav .inner{max-width:1100px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:52px}
+  .mark{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;letter-spacing:-.02em}
+  .mark .dot{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+  .nav-pill{font-size:12px;font-weight:600;color:var(--teal);border:1px solid rgba(0,150,145,.28);padding:6px 15px;border-radius:100px;text-decoration:none;transition:background .15s}
+  .nav-pill:hover{background:var(--teal-light)}
+
+  /* HERO */
+  .hero{text-align:center;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#00141c 0%,#001f2a 55%,#003a47 100%);color:#fff}
+  .hero .wrap{padding-top:60px;padding-bottom:60px}
+  .hero-tag{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.9);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:100px;padding:6px 16px;margin-bottom:28px;letter-spacing:.02em}
+  .hero-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:#4ecdc4}
+  .hero h1{font-size:clamp(48px,7.5vw,92px);font-weight:600;letter-spacing:-.03em;line-height:1.02;max-width:14ch;margin:0 auto;color:#fff}
+  .hero .sub{font-size:clamp(19px,2vw,23px);color:rgba(255,255,255,.65);max-width:44ch;margin:26px auto 0;line-height:1.46;font-weight:400}
+  .hero-cta{display:inline-flex;align-items:center;gap:7px;margin-top:38px;background:#fff;color:#003a47;font-size:16px;font-weight:600;padding:14px 32px;border-radius:100px;text-decoration:none;transition:opacity .15s}
+  .hero-cta:hover{opacity:.86}
+  /* logo on dark hero: flip the dark wordmark to white */
+  .hero svg path[fill="#003A47"]{fill:#fff}
+
+  /* CHAPTER STRUCTURE */
+  .ch{padding:clamp(80px,14vh,140px) 0}
+  .ch.alt{background:var(--bg-alt)}
+  .ch.dark{background:#0f1012;color:#f5f5f7}
+  .ch.dark .gray{color:rgba(245,245,247,.55)}
+  .ch.dark .line-c{border-color:rgba(255,255,255,.1)}
+
+  /* CHAPTER LABEL */
+  .ch-label{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+  .ch.dark .ch-label{color:#4ecdc4}
+
+  /* NARRATIVE TEXT */
+  .narr{font-size:clamp(28px,3.8vw,44px);font-weight:600;letter-spacing:-.025em;line-height:1.12;max-width:20ch}
+  .narr.center{text-align:center;max-width:22ch;margin-left:auto;margin-right:auto}
+  .body-copy{font-size:clamp(17px,1.8vw,20px);color:var(--gray);line-height:1.6;max-width:52ch;margin-top:18px}
+  .body-copy.center{text-align:center;margin-left:auto;margin-right:auto;max-width:48ch}
+  .ch.dark .body-copy{color:rgba(245,245,247,.55)}
+
+  /* BIG STATEMENT */
+  .statement{text-align:center;padding:clamp(88px,15vh,148px) 0}
+  .statement p{font-size:clamp(32px,5vw,58px);font-weight:600;letter-spacing:-.03em;line-height:1.1;max-width:20ch;margin:0 auto;color:var(--ink)}
+
+  /* SIDE BY SIDE */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,96px);align-items:center;margin-top:56px}
+  .split.flip .words{order:2}
+
+  /* MOCK CHROME */
+  .mock{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 28px 64px -40px rgba(0,0,0,.2)}
+  .alt .mock,.dark .mock{box-shadow:0 28px 72px -38px rgba(0,0,0,.32)}
+  .mbar{display:flex;align-items:center;gap:6px;padding:12px 14px;background:var(--bg-alt);border-bottom:1px solid var(--line)}
+  .mbar i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);display:block}
+  .mbar .u{margin-left:10px;font-size:11px;color:var(--gray-2)}
+  .mbody{padding:22px}
+
+  /* QUIZ */
+  .qprog{display:flex;gap:5px;margin-bottom:16px}
+  .qprog i{height:3px;flex:1;border-radius:3px;background:var(--line-strong)}
+  .qprog i.on{background:var(--teal)}
+  .qopt{border:1px solid var(--line-strong);border-radius:11px;padding:12px 14px;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+  .qopt .tk{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--line-strong);flex:none}
+  .qopt.sel{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,150,145,.11)}
+  .qopt.sel .tk{background:var(--teal);border-color:var(--teal)}
+
+  /* MEMORY CLASSIFICATION */
+  .mem-list{margin-top:0}
+  .mem-row{padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:start}
+  .mem-row:last-child{border-bottom:1px solid var(--line)}
+  .mem-type{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gray-2);padding-top:3px}
+  .mem-val{font-size:15px;font-weight:500;line-height:1.4}
+  .mem-pill{display:inline-block;background:var(--teal-light);border:1px solid var(--teal-glow);color:var(--teal);border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:600;margin-left:7px;vertical-align:middle}
+
+  /* COMPARE */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+  .cbox{border-radius:16px;padding:24px}
+  .cbox.before{background:var(--bg-alt);border:1px solid var(--line)}
+  .cbox.after{background:var(--teal-light);border:1px solid var(--teal-glow)}
+  .cbox .label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;color:var(--gray-2)}
+  .cbox.after .label{color:var(--teal)}
+  .cbox .text{font-size:15px;line-height:1.65;color:var(--ink)}
+  .cbox.before .text{color:var(--gray)}
+  .cbox.after .text b{color:var(--teal)}
+
+  /* PLAYER MOCK */
+  .player{position:relative;aspect-ratio:16/9;background:linear-gradient(150deg,#2b2d33,#0f1012);overflow:hidden}
+  .player .live-badge{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.38);padding:5px 9px;border-radius:7px}
+  .player .live-badge i{width:6px;height:6px;border-radius:50%;background:#ff5a5a;display:block}
+  .player .count{position:absolute;top:12px;right:12px;font-size:11px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.38);padding:5px 9px;border-radius:7px}
+  .player .play-btn{position:absolute;inset:0;display:grid;place-items:center}
+  .player .play-btn div{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+  .player .play-btn div::after{content:"";border-left:14px solid #1d1d1f;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:3px}
+  .player .scrub{position:absolute;bottom:0;left:0;right:0;padding:12px 14px;background:linear-gradient(to top,rgba(0,0,0,.55),transparent)}
+  .player .track{height:3px;border-radius:3px;background:rgba(255,255,255,.22);position:relative;margin-bottom:8px}
+  .player .track .fill{position:absolute;left:0;top:0;bottom:0;width:44%;background:#fff;border-radius:3px}
+  .player .track .fill::after{content:"";position:absolute;right:-5px;top:50%;transform:translateY(-50%);width:11px;height:11px;border-radius:50%;background:#fff}
+  .player .times{display:flex;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,.65)}
+
+  /* ROOM LAYOUT */
+  .room{display:grid;grid-template-columns:1fr 200px}
+  .chat{border-left:1px solid var(--line);background:var(--bg-alt);padding:16px;display:flex;flex-direction:column;gap:0}
+  .pinned{background:rgba(0,150,145,.07);border:1px solid rgba(0,150,145,.2);border-radius:10px;padding:11px;margin-bottom:14px}
+  .pinned-label{font-size:9px;font-weight:700;color:var(--teal);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+  .pinned-q{font-size:12px;font-weight:600;line-height:1.35;margin-bottom:8px}
+  .copt{font-size:10.5px;border:1px solid var(--line-strong);border-radius:6px;padding:5px 9px;margin-bottom:4px;background:#fff}
+  .copt.sel{border-color:var(--teal);background:rgba(0,150,145,.07);color:var(--teal)}
+  .chat-head{font-size:10px;color:var(--gray-2);margin-bottom:9px;font-weight:500}
+  .chat-msg{font-size:11px;margin-bottom:6px;line-height:1.4}
+  .chat-msg span{color:var(--gray)}
+
+  /* SALES MOCK */
+  .sale-tag{font-size:9px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+  .sale-h{font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.3;margin-bottom:7px}
+  .sale-sub{font-size:13px;color:var(--gray);line-height:1.55;margin-bottom:18px}
+  .sale-story{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;font-size:13px;color:var(--gray);line-height:1.5}
+  .sale-story b{color:var(--ink)}
+  .sale-btn{height:46px;border-radius:12px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+
+  /* NETWORK */
+  .net{display:flex;flex-direction:column;align-items:center;margin-top:56px;gap:0}
+  .orb{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line-strong);box-shadow:0 0 0 14px rgba(0,150,145,.05),0 20px 50px -30px rgba(0,150,145,.4);text-align:center}
+  .orb b{font-size:15px;display:block}
+  .orb span{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-top:2px;display:block}
+  .stem{width:1px;height:40px;background:var(--line-strong)}
+  .nrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .nnode{border:1px solid var(--line-strong);border-radius:14px;padding:16px 24px;background:#fff;text-align:center;min-width:142px}
+  .nnode b{font-size:14px;display:block;margin-bottom:3px}
+  .nnode span{font-size:12px;color:var(--gray-2)}
+  .nnode.fut{border-style:dashed}
+  .nnode.fut b,.nnode.fut span{color:var(--gray-2)}
+
+  /* PHASES */
+  .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px}
+  .ph{border-radius:var(--radius);padding:30px 26px}
+  .ph.p1{background:#fff;border:1.5px solid var(--teal);box-shadow:0 0 0 4px rgba(0,150,145,.07)}
+  .ph.p2,.ph.p3{background:var(--bg-alt);border:1px solid var(--line)}
+  .ph .pn{font-size:12px;font-weight:700;color:var(--gray-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+  .ph .tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:100px}
+  .ph .tag.now{background:var(--teal);color:#fff}
+  .ph .tag.next{background:var(--teal-light);color:var(--teal)}
+  .ph .tag.later{border:1px solid var(--line-strong);color:var(--gray-2)}
+  .ph h3{font-size:20px;font-weight:600;margin-bottom:14px;letter-spacing:-.02em}
+  .ph ul{list-style:none}
+  .ph li{font-size:14px;color:var(--gray);padding:9px 0;border-top:1px solid var(--line);line-height:1.45;display:flex;gap:9px}
+  .ph li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--teal);margin-top:6px;flex:none}
+
+  /* BIG QUOTE */
+  .bq{text-align:center;padding:clamp(72px,12vh,120px) 0}
+  .bq p{font-size:clamp(24px,3.5vw,40px);font-weight:600;letter-spacing:-.025em;line-height:1.18;max-width:26ch;margin:0 auto;color:var(--ink)}
+  .bq .src{font-size:14px;color:var(--gray-2);margin-top:20px;font-weight:400}
+
+  /* CLOSING */
+  .closing{text-align:center;padding:clamp(96px,16vh,160px) 0;background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(0,150,145,.07) 0%,transparent 70%)}
+  .closing .big{font-size:clamp(36px,5.5vw,64px);font-weight:600;letter-spacing:-.03em;line-height:1.06;max-width:18ch;margin:0 auto}
+  .closing .sub{font-size:clamp(17px,1.8vw,21px);color:var(--gray);max-width:46ch;margin:20px auto 0;line-height:1.5}
+  .closing .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:38px}
+  .btn-pri{display:inline-flex;align-items:center;padding:14px 32px;border-radius:100px;font-size:16px;font-weight:600;background:var(--teal);color:#fff;text-decoration:none;transition:opacity .15s}
+  .btn-pri:hover{opacity:.86}
+  .btn-gho{display:inline-flex;align-items:center;padding:14px 28px;border-radius:100px;font-size:16px;font-weight:500;border:1.5px solid var(--line-strong);color:var(--ink);text-decoration:none;transition:background .15s}
+  .btn-gho:hover{background:var(--bg-alt)}
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--line);padding:30px 0;background:var(--bg-alt)}
+  footer .inner{max-width:1100px;margin:0 auto;padding:0 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--gray-2)}
+  footer a{color:var(--teal);font-weight:600;text-decoration:none}
+
+  /* CHAPTER NUMBER */
+  .ch-num{font-size:clamp(120px,18vw,200px);font-weight:700;color:rgba(0,150,145,.06);line-height:1;letter-spacing:-.04em;margin-bottom:-0.18em;display:block}
+  .ch-num.dark-num{color:rgba(255,255,255,.05)}
+
+  /* SCROLL REVEAL */
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+  .rv.show{opacity:1;transform:none}
+  .rv2{opacity:0;transform:translateY(24px);transition:opacity .9s .12s cubic-bezier(.16,1,.3,1),transform .9s .12s cubic-bezier(.16,1,.3,1)}
+  .rv2.show{opacity:1;transform:none}
+  .rv3{opacity:0;transform:translateY(24px);transition:opacity .9s .24s cubic-bezier(.16,1,.3,1),transform .9s .24s cubic-bezier(.16,1,.3,1)}
+  .rv3.show{opacity:1;transform:none}
+
+  /* ── Plan-page components ── */
+  --blue: #009691; /* alias so plan-page HTML works unchanged */
+  .eyebrow{font-size:14px;font-weight:600;color:var(--teal);letter-spacing:0;margin-bottom:14px}
+  .h2{font-size:clamp(30px,4.4vw,52px);font-weight:600;letter-spacing:-.025em;line-height:1.06}
+  .h3{font-size:clamp(22px,2.6vw,30px);font-weight:600;letter-spacing:-.025em;line-height:1.06}
+  .sub{font-size:clamp(18px,1.9vw,23px);color:var(--gray);font-weight:400;line-height:1.42}
+  .sec-intro{max-width:720px;margin:0 auto}.sec-intro .h2{margin-top:0}.sec-intro .sub{margin-top:20px}
+  .center{text-align:center}.center .sub{margin-left:auto;margin-right:auto}
+  .plan-step{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,88px);align-items:center;padding:clamp(54px,8vh,80px) 0}
+  .plan-step.flip .copy{order:2}
+  .kicker{font-size:14px;font-weight:600;color:var(--teal);margin-bottom:14px}
+  .plan-step .h3{margin-bottom:16px}
+  .plan-step p{color:var(--gray);font-size:18px;line-height:1.5;max-width:44ch}
+  .feat{list-style:none;margin-top:22px}
+  .feat li{font-size:16px;color:var(--ink);padding:11px 0;border-top:1px solid var(--line);display:flex;gap:11px;align-items:baseline}
+  .feat li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal);transform:translateY(-2px);flex:none}
+  .proc{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .pstep{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff}
+  .pstep.done{color:var(--ink)}.pstep.active{border-color:var(--teal);background:rgba(0,150,145,.05)}.pstep.pending{color:var(--gray-2)}
+  .pstep .ico{font-size:14px;width:20px;text-align:center;flex:none}.pstep .prog-pct{margin-left:auto;font-size:11px;color:var(--teal)}
+  .roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  .role{border:1px solid var(--line);border-radius:11px;padding:14px}
+  .role.hi{border-color:rgba(0,150,145,.3);background:rgba(0,150,145,.04)}
+  .role .rt{font-size:10px;font-weight:700;color:var(--teal);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+  .role .rn{font-size:14px;font-weight:600;margin-bottom:4px}.role .rs{font-size:12px;color:var(--gray)}
+  .role.dim .rt{color:var(--gray-2)}.role.dim .rn{color:var(--gray)}
+  .timeline{display:flex;flex-direction:column;gap:0}
+  .tl-item{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+  .tl-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);margin-top:5px;flex:none}
+  .tl-body{flex:1;font-size:12px;line-height:1.4}.tl-body span{color:var(--gray-2)}
+  .tl-time{font-size:11px;color:var(--gray-2);white-space:nowrap}
+  .ava{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#d2d2d7,#a1a1a6);flex:none}
+  .funnel{margin-top:60px;border:1px solid var(--line-strong);border-radius:var(--radius);overflow:hidden;background:#fff;display:grid;grid-template-columns:repeat(6,1fr)}
+  .fst{padding:24px 18px;border-right:1px solid var(--line)}.fst:last-child{border-right:none}
+  .fst .fn{font-size:13px;font-weight:600;color:var(--gray-2)}.fst h4{font-size:17px;font-weight:600;margin:6px 0 0}
+  .fst .bar{height:5px;border-radius:5px;background:var(--teal);margin:16px 0;opacity:.9}
+  .fst:nth-child(1) .bar{width:100%}.fst:nth-child(2) .bar{width:88%}.fst:nth-child(3) .bar{width:71%}
+  .fst:nth-child(4) .bar{width:58%}.fst:nth-child(5) .bar{width:44%}.fst:nth-child(6) .bar{width:33%}
+  .fst .ev{font-size:12px;color:var(--gray);padding:6px 0;border-top:1px solid var(--line)}
+  .tnote{margin-top:28px;text-align:center;font-size:18px;color:var(--gray);max-width:60ch;margin-left:auto;margin-right:auto}
+  .tnote b{color:var(--ink);font-weight:600}
+  .plan-section{padding:clamp(72px,12vh,128px) 0}
+  .plan-section.alt{background:var(--bg-alt)}
+
+  @media(max-width:860px){
+    .plan-step{grid-template-columns:1fr;gap:32px}
+    .plan-step.flip .copy{order:0}
+    .funnel{grid-template-columns:1fr 1fr}.fst:nth-child(2n){border-right:none}
+  }
+  @media(max-width:540px){.funnel{grid-template-columns:1fr}.fst{border-right:none;border-bottom:1px solid var(--line)}.roles{grid-template-columns:1fr}}
+
+  @media(max-width:860px){
+    .split{grid-template-columns:1fr;gap:32px}
+    .split.flip .words{order:0}
+    .phases{grid-template-columns:1fr}
+    .compare{grid-template-columns:1fr}
+    .room{grid-template-columns:1fr}
+    .chat{border-left:none;border-top:1px solid var(--line)}
+  }
+  @media(max-width:540px){
+    .mem-row{grid-template-columns:1fr;gap:4px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ① HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div class="rv" style="margin-bottom:28px">
+      <svg width="172" height="24" viewBox="0 0 222 31" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BlinkWebinars">
+        <g clip-path="url(#clip0_9_2)">
+        <path d="M214.064 0.000137329C218.48 0.000137136 222.055 3.61012 221.995 8.04488C221.938 12.1307 218.692 15.5694 214.616 15.8454C211.133 16.0801 208.091 14.0657 206.796 11.1092C206.457 10.3352 205.689 9.83718 204.842 9.83718C204.125 9.83718 203.456 10.1988 203.06 10.7984C202.13 12.1973 200.541 13.1173 198.739 13.1173C195.687 13.1141 193.251 10.478 193.587 7.35651C193.835 5.05031 195.646 3.15015 197.943 2.80755C200.062 2.49033 201.991 3.4642 203.053 5.05665C203.453 5.6562 204.119 6.02735 204.842 6.02735C205.696 6.02735 206.46 5.51979 206.803 4.73943C208.03 1.94788 210.819 0.000137471 214.064 0.000137329Z" fill="#077E98"/>
+        <path d="M9.26 30.48C8.15 30.48 7.12 30.235 6.17 29.745C5.23 29.245 4.51 28.6 4.01 27.81H3.185L3.95 26.955V30H0.845V8.52H4.085V16.74L4.16 16.755C4.65 15.965 5.35 15.335 6.26 14.865C7.18 14.385 8.18 14.145 9.26 14.145C11.35 14.145 13.09 14.895 14.48 16.395C15.88 17.895 16.58 19.85 16.58 22.26C16.58 24.65 15.885 26.62 14.495 28.17C13.105 29.71 11.36 30.48 9.26 30.48ZM8.675 27.63C10.005 27.63 11.12 27.13 12.02 26.13C12.92 25.13 13.37 23.845 13.37 22.275C13.37 20.705 12.915 19.43 12.005 18.45C11.105 17.47 9.995 16.98 8.675 16.98C7.365 16.98 6.255 17.47 5.345 18.45C4.435 19.43 3.98 20.7 3.98 22.26C3.97 23.83 4.415 25.12 5.315 26.13C6.225 27.13 7.345 27.63 8.675 27.63ZM19.5899 30V8.52H22.8299V30H19.5899ZM26.9583 30V14.625H30.1983V30H26.9583ZM28.5783 11.82C28.0183 11.82 27.5383 11.625 27.1383 11.235C26.7483 10.835 26.5533 10.355 26.5533 9.795C26.5533 9.225 26.7483 8.75 27.1383 8.37C27.5383 7.99 28.0183 7.8 28.5783 7.8C29.1483 7.8 29.6233 7.99 30.0033 8.37C30.3833 8.75 30.5733 9.225 30.5733 9.795C30.5733 10.355 30.3833 10.835 30.0033 11.235C29.6233 11.625 29.1483 11.82 28.5783 11.82ZM34.2868 30V14.625H37.3918V17.37L36.9718 16.875H37.4818C37.9418 16.075 38.6368 15.42 39.5668 14.91C40.4968 14.4 41.4718 14.145 42.4918 14.145C44.2618 14.145 45.6418 14.67 46.6318 15.72C47.6218 16.77 48.1168 18.215 48.1168 20.055V30H44.8768V20.67C44.8768 19.46 44.5868 18.54 44.0068 17.91C43.4268 17.28 42.5618 16.965 41.4118 16.965C40.3118 16.965 39.3868 17.39 38.6368 18.24C37.8968 19.09 37.5268 20.12 37.5268 21.33V30H34.2868ZM53.5548 26.955L53.5698 23.04L61.7448 14.625H65.8998L53.5548 26.955ZM51.8598 30V8.52H55.0998V30H51.8598ZM62.1498 30L56.9298 21.99L59.1948 19.74L66.1548 30H62.1498Z" fill="#003A47"/>
+        <path d="M71.2952 30.015L66.3902 14.625H69.6752L72.6152 24.69L72.9902 26.01H73.0802L73.4552 24.765L76.6202 14.625H79.6352L82.7702 24.69L83.1602 25.98H83.2502L83.6252 24.72L86.5952 14.625H89.7452L84.7802 30.015H81.6902L78.3752 19.605L78.0752 18.48H77.9852L77.6702 19.605L74.4002 30.015H71.2952ZM98.3898 30.48C96.0998 30.48 94.2198 29.71 92.7498 28.17C91.2898 26.63 90.5598 24.67 90.5598 22.29C90.5598 19.94 91.2848 17.995 92.7348 16.455C94.1848 14.915 96.0198 14.145 98.2398 14.145C100.46 14.145 102.26 14.825 103.64 16.185C105.02 17.545 105.71 19.255 105.71 21.315V22.935H92.2848V20.76H102.515C102.455 19.64 102.04 18.715 101.27 17.985C100.51 17.255 99.4998 16.89 98.2398 16.89C96.8998 16.89 95.8098 17.375 94.9698 18.345C94.1298 19.315 93.7098 20.615 93.7098 22.245C93.7098 23.935 94.1798 25.28 95.1198 26.28C96.0598 27.28 97.2348 27.78 98.6448 27.78C99.3048 27.78 99.8798 27.69 100.37 27.51C100.86 27.32 101.3 27.065 101.69 26.745C102.08 26.415 102.52 25.895 103.01 25.185L105.365 26.565C104.765 27.605 104.135 28.385 103.475 28.905C102.815 29.425 102.085 29.815 101.285 30.075C100.485 30.345 99.5198 30.48 98.3898 30.48ZM117.154 30.48C116.044 30.48 115.014 30.235 114.064 29.745C113.124 29.245 112.404 28.6 111.904 27.81H111.079L111.844 26.955V30H108.739V8.52H111.979V16.74L112.054 16.755C112.544 15.965 113.244 15.335 114.154 14.865C115.074 14.385 116.074 14.145 117.154 14.145C119.244 14.145 120.984 14.895 122.374 16.395C123.774 17.895 124.474 19.85 124.474 22.26C124.474 24.65 123.779 26.62 122.389 28.17C120.999 29.71 119.254 30.48 117.154 30.48ZM116.569 27.63C117.899 27.63 119.014 27.13 119.914 26.13C120.814 25.13 121.264 23.845 121.264 22.275C121.264 20.705 120.809 19.43 119.899 18.45C118.999 17.47 117.889 16.98 116.569 16.98C115.259 16.98 114.149 17.47 113.239 18.45C112.329 19.43 111.874 20.7 111.874 22.26C111.864 23.83 112.309 25.12 113.209 26.13C114.119 27.13 115.239 27.63 116.569 27.63ZM127.709 30V14.625H130.949V30H127.709ZM129.329 11.82C128.769 11.82 128.289 11.625 127.889 11.235C127.499 10.835 127.304 10.355 127.304 9.795C127.304 9.225 127.499 8.75 127.889 8.37C128.289 7.99 128.769 7.8 129.329 7.8C129.899 7.8 130.374 7.99 130.754 8.37C131.134 8.75 131.324 9.225 131.324 9.795C131.324 10.355 131.134 10.835 130.754 11.235C130.374 11.625 129.899 11.82 129.329 11.82ZM135.038 30V14.625H138.143V17.37L137.723 16.875H138.233C138.693 16.075 139.388 15.42 140.318 14.91C141.248 14.4 142.223 14.145 143.243 14.145C145.013 14.145 146.393 14.67 147.383 15.72C148.373 16.77 148.868 18.215 148.868 20.055V30H145.628V20.67C145.628 19.46 145.338 18.54 144.758 17.91C144.178 17.28 143.313 16.965 142.163 16.965C141.063 16.965 140.138 17.39 139.388 18.24C138.648 19.09 138.278 20.12 138.278 21.33V30H135.038ZM157.411 30.48C155.711 30.48 154.331 30.01 153.271 29.07C152.221 28.12 151.696 26.89 151.696 25.38C151.696 23.82 152.301 22.58 153.511 21.66C154.721 20.73 156.286 20.265 158.206 20.265C159.016 20.265 159.806 20.355 160.576 20.535C161.356 20.705 161.991 20.925 162.481 21.195V20.265C162.481 19.215 162.111 18.375 161.371 17.745C160.641 17.105 159.696 16.785 158.536 16.785C157.886 16.785 157.336 16.86 156.886 17.01C156.446 17.16 156.051 17.35 155.701 17.58C155.361 17.8 155.041 18.065 154.741 18.375C154.441 18.675 154.291 18.825 154.291 18.825L152.236 17.04C152.236 17.04 152.451 16.83 152.881 16.41C153.321 15.98 153.811 15.595 154.351 15.255C154.901 14.915 155.521 14.645 156.211 14.445C156.901 14.245 157.736 14.145 158.716 14.145C160.856 14.145 162.536 14.69 163.756 15.78C164.976 16.86 165.586 18.36 165.586 20.28V30H162.481V26.475L163.411 27.855H162.406C161.926 28.635 161.236 29.27 160.336 29.76C159.446 30.24 158.471 30.48 157.411 30.48ZM158.041 27.96C159.291 27.96 160.341 27.515 161.191 26.625C162.041 25.735 162.471 24.65 162.481 23.37V23.355C162.011 23.055 161.451 22.82 160.801 22.65C160.161 22.48 159.481 22.395 158.761 22.395C157.571 22.395 156.621 22.635 155.911 23.115C155.211 23.595 154.861 24.315 154.861 25.275C154.861 26.085 155.156 26.735 155.746 27.225C156.346 27.715 157.111 27.96 158.041 27.96ZM169.334 30V14.625H172.424V17.43L172.034 17.055H172.514C172.824 16.215 173.394 15.52 174.224 14.97C175.054 14.42 175.924 14.145 176.834 14.145C177.094 14.145 177.359 14.165 177.629 14.205C177.909 14.245 178.159 14.3 178.379 14.37C178.609 14.44 178.724 14.475 178.724 14.475V17.685C178.724 17.685 178.574 17.64 178.274 17.55C177.974 17.45 177.659 17.375 177.329 17.325C176.999 17.265 176.719 17.235 176.489 17.235C175.399 17.235 174.474 17.655 173.714 18.495C172.954 19.325 172.574 20.365 172.574 21.615V30H169.334ZM186.407 30.48C185.387 30.48 184.487 30.355 183.707 30.105C182.937 29.865 182.247 29.505 181.637 29.025C181.027 28.545 180.547 28.02 180.197 27.45C179.857 26.88 179.687 26.595 179.687 26.595L182.117 25.14C182.117 25.14 182.252 25.355 182.522 25.785C182.802 26.205 183.137 26.575 183.527 26.895C183.917 27.205 184.352 27.44 184.832 27.6C185.322 27.76 185.907 27.84 186.587 27.84C187.497 27.84 188.222 27.665 188.762 27.315C189.302 26.965 189.572 26.46 189.572 25.8C189.572 25.25 189.347 24.815 188.897 24.495C188.447 24.165 187.462 23.83 185.942 23.49C183.932 23.03 182.487 22.41 181.607 21.63C180.727 20.85 180.287 19.855 180.287 18.645C180.287 17.315 180.862 16.235 182.012 15.405C183.172 14.565 184.597 14.145 186.287 14.145C187.177 14.145 187.972 14.245 188.672 14.445C189.372 14.635 190.002 14.93 190.562 15.33C191.132 15.73 191.572 16.155 191.882 16.605C192.202 17.055 192.362 17.28 192.362 17.28L190.007 18.72C190.007 18.72 189.887 18.57 189.647 18.27C189.417 17.96 189.127 17.69 188.777 17.46C188.437 17.22 188.052 17.05 187.622 16.95C187.202 16.84 186.742 16.785 186.242 16.785C185.412 16.785 184.737 16.96 184.217 17.31C183.697 17.65 183.437 18.06 183.437 18.54C183.437 19.05 183.647 19.475 184.067 19.815C184.487 20.155 185.512 20.515 187.142 20.895C189.182 21.355 190.622 21.975 191.462 22.755C192.312 23.525 192.737 24.48 192.737 25.62C192.737 27.08 192.147 28.255 190.967 29.145C189.797 30.035 188.277 30.48 186.407 30.48Z" fill="#077E98"/>
+        </g>
+        <defs><clipPath id="clip0_9_2"><rect width="222" height="31" fill="white"/></clipPath></defs>
+      </svg>
+    </div>
+    <h1 class="rv2">The webinar that remembers you.</h1>
+    <p class="sub rv3">We've been running masterclasses for years. But every time someone shows up, we treat them like a stranger. Today we're changing that.</p>
+  </div>
+</header>
+
+<section class="ch alt" id="chapter-1">
+  <div class="wrap">
+    <span class="ch-num rv">01</span>
+    <div class="split">
+      <div class="words rv">
+        <div class="ch-label">The problem</div>
+        <h2 class="narr">One funnel for everyone.</h2>
+      </div>
+      <div class="rv2">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px">
+            <div style="font-size:11px;font-weight:700;color:var(--gray-2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px">Today's funnel</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--gray);padding:10px 12px;border:1px solid var(--line);border-radius:9px"><span style="font-size:16px">🙋</span> New visitor arrives</div>
+              <div style="font-size:11px;color:var(--gray-2);text-align:center">↓ generic quiz</div>
+              <div style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--gray);padding:10px 12px;border:1px solid var(--line);border-radius:9px"><span style="font-size:16px">📋</span> Fills the same form as everyone</div>
+              <div style="font-size:11px;color:var(--gray-2);text-align:center">↓ quiz answers forgotten</div>
+              <div style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--gray);padding:10px 12px;border:1px solid var(--line);border-radius:9px"><span style="font-size:16px">📺</span> Watches the same generic masterclass intro</div>
+              <div style="font-size:11px;color:var(--gray-2);text-align:center">↓ everything forgotten again</div>
+              <div style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--gray);padding:10px 12px;border:1px solid var(--line);border-radius:9px"><span style="font-size:16px">🛒</span> Sees the same sales page as everyone else</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ THE IDEA -->
+<div class="bq">
+  <div class="wrap">
+    <p class="rv">What if the masterclass knew exactly why <em>you</em> showed up — and spoke to that?</p>
+  </div>
+</div>
+
+<!-- ④ THE QUIZ — MEET MARCO -->
+<section class="ch" id="chapter-2">
+  <div class="wrap">
+    <span class="ch-num rv">02</span>
+    <div class="split flip">
+      <div class="words rv">
+        <div class="ch-label">The quiz</div>
+        <h2 class="narr">Marco arrives. And for the first time, we actually listen.</h2>
+      </div>
+      <div class="rv2">
+        <div class="mock">
+          <div class="mbar"><i></i><i></i><i></i><span class="u">mindvalley.com/metabolic-masterclass</span></div>
+          <div style="margin:14px;border:1.5px solid rgba(0,150,145,.28);border-radius:14px;overflow:hidden">
+            <div style="background:rgba(0,150,145,.07);padding:8px 14px;border-bottom:1px solid rgba(0,150,145,.14);font-size:9.5px;font-weight:700;color:var(--teal);letter-spacing:.08em;text-transform:uppercase">Blink · Pre-masterclass quiz</div>
+            <div class="mbody">
+              <div class="qprog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+              <div style="font-size:11px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.06em">Question 4 of 5</div>
+              <div style="font-size:16px;font-weight:600;margin:8px 0 5px;letter-spacing:-.02em">Do you track your sleep or recovery?</div>
+              <div style="font-size:13px;color:var(--gray-2);margin-bottom:14px">This changes what we show you in the masterclass.</div>
+              <div class="qopt">No, I don't track it</div>
+              <div class="qopt">Occasionally, with my phone</div>
+              <div class="qopt sel">Yes — I use an Oura ring daily <span class="tk"></span></div>
+              <div class="qopt">Yes — I use a Whoop or Garmin</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHAT MARCO SHARED -->
+    <div style="margin-top:72px" class="rv">
+      <div style="font-size:13px;font-weight:700;color:var(--gray-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:24px;text-align:center">Here's what Marco shared. Here's what we learned.</div>
+      <div class="mock">
+        <div class="mbar"><i></i><i></i><i></i><span class="u">True Memory · live classification</span></div>
+        <div class="mbody">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+            <div style="padding-right:24px;border-right:1px solid var(--line)">
+              <div style="font-size:11px;font-weight:700;color:var(--gray-2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px">What Marco said</div>
+              <div style="font-size:15px;color:var(--gray);line-height:1.7">
+                "My weight is 69 kilograms. I'm not looking to lose weight — I want to gain three kilograms of muscle. I'm trying to understand peptides and how much I should take relative to my gym workout and sleep. I average seven hours thirty minutes of sleep. My Oura ring score is around 80."
+              </div>
+            </div>
+            <div style="padding-left:24px">
+              <div style="font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px">What we stored</div>
+              <div class="mem-list">
+                <div class="mem-row">
+                  <div class="mem-type">Health Metric</div>
+                  <div class="mem-val">Weight: 69 kg<span class="mem-pill">stored</span></div>
+                </div>
+                <div class="mem-row">
+                  <div class="mem-type">Goal</div>
+                  <div class="mem-val">Gain 3 kg of lean muscle<span class="mem-pill">stored</span></div>
+                </div>
+                <div class="mem-row">
+                  <div class="mem-type">Learning Gap</div>
+                  <div class="mem-val">Peptide dosing relative to workouts<span class="mem-pill">stored</span></div>
+                </div>
+                <div class="mem-row">
+                  <div class="mem-type">Learning Gap</div>
+                  <div class="mem-val">How sleep affects peptide efficacy<span class="mem-pill">stored</span></div>
+                </div>
+                <div class="mem-row">
+                  <div class="mem-type">Health Metric</div>
+                  <div class="mem-val">Sleep avg: 7h 30m · Oura ~80<span class="mem-pill">stored</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤ THE MOMENT — PERSONALIZED INTRO -->
+<section class="ch alt" id="chapter-3">
+  <div class="wrap">
+    <span class="ch-num rv">03</span>
+    <div class="rv">
+      <div class="ch-label">The masterclass begins</div>
+      <h2 class="narr">Marco doesn't just get a generic welcome.</h2>
+    </div>
+    <div class="compare rv2" style="margin-top:44px">
+      <div class="cbox before">
+        <div class="label">Generic — today</div>
+        <div class="text">"Welcome to The Metabolic Shift masterclass. In the next 40 minutes you'll learn about metabolism, weight management, and healthy habits. Let's get started."</div>
+      </div>
+      <div class="cbox after">
+        <div class="label">Personalised with Blink</div>
+        <div class="text">"Welcome, <b>Marco</b>. You're working toward <b>3 kg of lean muscle</b> and you're already tracking with an Oura ring — which means you have data most people don't. The section on <b>peptide timing relative to sleep</b> at minute 22 is the piece you've been missing. That's exactly why this masterclass will change your next 90 days."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ INSIDE THE ROOM -->
+<section class="ch" id="chapter-4">
+  <div class="wrap">
+    <span class="ch-num rv">04</span>
+    <div class="rv">
+      <div class="ch-label">Inside the room</div>
+      <h2 class="narr" style="max-width:26ch">While Marco watches, the platform watches too.</h2>
+    </div>
+    <div class="mock rv2" style="margin-top:44px">
+      <div class="mbar"><i></i><i></i><i></i><span class="u">blink.mindvalley.com/room/metabolic-shift</span></div>
+      <div class="room">
+        <div class="player">
+          <div class="live-badge"><i></i> Live</div>
+          <div class="count">1,284 watching</div>
+          <div class="play-btn"><div></div></div>
+          <div class="scrub">
+            <div class="track"><div class="fill"></div></div>
+            <div class="times"><span>21:44</span><span>40:00</span></div>
+          </div>
+        </div>
+        <div class="chat">
+          <div class="pinned">
+            <div class="pinned-label">📌 Pinned question</div>
+            <div class="pinned-q">Are you currently tracking recovery with an Oura ring?</div>
+            <div class="copt">No, I don't track it</div>
+            <div class="copt sel">Yes — score around 80 ✓</div>
+          </div>
+          <div class="chat-head">Live chat · 284 here</div>
+          <div class="chat-msg"><b>Marco B.</b> <span>The peptide part 🤯</span></div>
+          <div class="chat-msg"><b>Priya S.</b> <span>Finally, actual sleep science</span></div>
+          <div class="chat-msg"><b>Alex R.</b> <span>Rewinding that section</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑦ AFTER THE MASTERCLASS -->
+<section class="ch alt" id="chapter-5">
+  <div class="wrap">
+    <span class="ch-num rv">05</span>
+    <div class="split flip rv">
+      <div class="words">
+        <div class="ch-label">The offer</div>
+        <h2 class="narr">The sales page doesn't pitch Marco. It reflects him back.</h2>
+      </div>
+      <div class="rv2">
+        <div class="mock">
+          <div class="mbar"><i></i><i></i><i></i><span class="u">blink.mindvalley.com/offer</span></div>
+          <div class="mbody">
+            <div class="sale-tag">Built from your session</div>
+            <div class="sale-h">Marco, the peptide timing protocol you asked about — it's the core of Week 3.</div>
+            <div class="sale-sub">Your Oura baseline (~80) and your muscle-gain goal are exactly where this programme starts. Here's what 12 weeks looks like for someone in your position.</div>
+            <div class="sale-story">
+              <div style="font-size:10px;font-weight:700;color:var(--gray-2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Matched to your profile</div>
+              "I started at 71 kg with an Oura score of 78. After the peptide protocol in Week 3, my score hit 87 and I gained 4 kg in 11 weeks." — <b>David, 34, athlete</b>
+            </div>
+            <div class="sale-btn">Start my 12-week protocol</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑧ THE STORIES ENGINE -->
+<section class="ch">
+  <div class="wrap">
+    <span class="ch-num rv">06</span>
+    <div class="rv">
+      <div class="ch-label">The stories engine</div>
+      <h2 class="narr" style="max-width:28ch">We have 15,000 stories. Blink shows you the ones that say exactly what you need to hear.</h2>
+    </div>
+  </div>
+</section>
+
+<!-- ⑨ THE NETWORK -->
+<section class="ch alt" id="chapter-6">
+  <div class="wrap">
+    <span class="ch-num rv">07</span>
+    <div class="narrow rv" style="text-align:center">
+      <div class="ch-label" style="text-align:center">The network</div>
+      <h2 class="narr center">We're building it for Mindvalley. But it's open to every teacher.</h2>
+    </div>
+    <div class="net rv2">
+      <div class="orb"><b>MyBrain</b><span>Network</span></div>
+      <div class="stem"></div>
+      <div class="nrow">
+        <div class="nnode"><b>Mindvalley</b><span>First node · live</span></div>
+        <div class="nnode"><b>Ziva Meditation</b><span>Emily Fletcher</span></div>
+        <div class="nnode fut"><b>Any teacher</b><span>Same rails, own brand</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUE MEMORY CALLOUT -->
+<section class="ch" style="padding:clamp(60px,8vh,100px) 0;background:var(--bg-alt)">
+  <div class="wrap narrow" style="text-align:center">
+    <div class="rv" style="display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:100px;padding:10px 22px;margin-bottom:32px">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="7" fill="var(--teal)" opacity=".15"/><circle cx="7" cy="7" r="3.5" fill="var(--teal)"/></svg>
+      <span style="font-size:12px;font-weight:600;color:var(--teal);letter-spacing:.04em">TRUE MEMORY · TIE</span>
+    </div>
+    <h2 class="rv2" style="font-size:clamp(28px,4vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-bottom:18px">The memory graph, plugged in.</h2>
+    <div class="rv3" style="margin-top:12px">
+      <svg viewBox="0 0 840 620" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:600px;opacity:.85" aria-hidden="true">
+        <!-- edges -->
+        <g stroke="#c8d4d4" stroke-width="1">
+          <line x1="420" y1="220" x2="310" y2="110"/>
+          <line x1="420" y1="220" x2="510" y2="95"/>
+          <line x1="420" y1="220" x2="580" y2="180"/>
+          <line x1="420" y1="220" x2="615" y2="295"/>
+          <line x1="420" y1="220" x2="490" y2="340"/>
+          <line x1="420" y1="220" x2="330" y2="310"/>
+          <line x1="420" y1="220" x2="260" y2="250"/>
+          <line x1="420" y1="220" x2="355" y2="175"/>
+          <line x1="490" y1="340" x2="430" y2="430"/>
+          <line x1="490" y1="340" x2="590" y2="390"/>
+          <line x1="490" y1="340" x2="650" y2="320"/>
+          <line x1="615" y1="295" x2="650" y2="320"/>
+          <line x1="615" y1="295" x2="690" y2="240"/>
+          <line x1="580" y1="180" x2="650" y2="130"/>
+          <line x1="580" y1="180" x2="690" y2="240"/>
+          <line x1="430" y1="430" x2="340" y2="490"/>
+          <line x1="430" y1="430" x2="480" y2="510"/>
+          <line x1="430" y1="430" x2="540" y2="480"/>
+          <line x1="330" y1="310" x2="240" y2="380"/>
+          <line x1="330" y1="310" x2="200" y2="310"/>
+          <line x1="260" y1="250" x2="200" y2="310"/>
+          <line x1="260" y1="250" x2="165" y2="200"/>
+          <line x1="240" y1="380" x2="165" y2="430"/>
+          <line x1="240" y1="380" x2="300" y2="460"/>
+          <line x1="540" y1="480" x2="620" y2="510"/>
+          <line x1="650" y1="320" x2="730" y2="390"/>
+          <line x1="310" y1="110" x2="220" y2="75"/>
+          <line x1="310" y1="110" x2="355" y2="50"/>
+        </g>
+        <!-- hub node -->
+        <circle cx="420" cy="220" r="22" fill="#8ab0b8" opacity=".75"/>
+        <!-- secondary hubs -->
+        <circle cx="490" cy="340" r="16" fill="#8ab0b8" opacity=".65"/>
+        <circle cx="430" cy="430" r="16" fill="#8ab0b8" opacity=".65"/>
+        <!-- teal nodes -->
+        <circle cx="355" cy="175" r="9" fill="#009691" opacity=".55"/>
+        <circle cx="510" cy="95"  r="10" fill="#77b5b3" opacity=".6"/>
+        <circle cx="300" cy="460" r="9" fill="#77b5b3" opacity=".6"/>
+        <circle cx="650" cy="130" r="9" fill="#77b5b3" opacity=".55"/>
+        <circle cx="730" cy="390" r="8" fill="#77b5b3" opacity=".5"/>
+        <!-- pink/coral nodes -->
+        <circle cx="310" cy="110" r="11" fill="#e88080" opacity=".65"/>
+        <circle cx="165" cy="430" r="10" fill="#e88080" opacity=".6"/>
+        <circle cx="480" cy="510" r="10" fill="#e88080" opacity=".6"/>
+        <circle cx="340" cy="490" r="9"  fill="#e88080" opacity=".55"/>
+        <!-- yellow/gold nodes -->
+        <circle cx="650" cy="320" r="11" fill="#e8c04a" opacity=".65"/>
+        <circle cx="165" cy="200" r="10" fill="#e8c04a" opacity=".6"/>
+        <circle cx="690" cy="240" r="9"  fill="#e8c04a" opacity=".55"/>
+        <!-- orange node -->
+        <circle cx="580" cy="180" r="10" fill="#e09050" opacity=".65"/>
+        <circle cx="220" cy="75"  r="8"  fill="#e09050" opacity=".5"/>
+        <!-- more small teal/gray -->
+        <circle cx="260" cy="250" r="9"  fill="#8ab0b8" opacity=".5"/>
+        <circle cx="330" cy="310" r="9"  fill="#8ab0b8" opacity=".5"/>
+        <circle cx="200" cy="310" r="8"  fill="#77b5b3" opacity=".45"/>
+        <circle cx="240" cy="380" r="9"  fill="#8ab0b8" opacity=".5"/>
+        <circle cx="590" cy="390" r="9"  fill="#77b5b3" opacity=".5"/>
+        <circle cx="540" cy="480" r="8"  fill="#8ab0b8" opacity=".5"/>
+        <circle cx="620" cy="510" r="8"  fill="#77b5b3" opacity=".45"/>
+        <circle cx="615" cy="295" r="8"  fill="#77b5b3" opacity=".5"/>
+        <circle cx="355" cy="50"  r="7"  fill="#77b5b3" opacity=".45"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN LAYER -->
+<div class="plan-section">
+  <div class="wrap">
+    <div class="sec-intro center rv">
+      <div class="eyebrow">The admin layer</div>
+      <h2 class="h2">Run it. Watch it. Improve it.</h2>
+    </div>
+
+    <div class="plan-step rv">
+      <div class="copy">
+        <div class="kicker">Create &middot; Upload &amp; AI processing</div>
+        <h3 class="h3">Upload a video. Get a webinar, ready to publish.</h3>
+      </div>
+      <div class="rv2">
+        <div class="mock">
+          <div class="mbar"><i></i><i></i><i></i><span class="u">admin.blink.mindvalley.com / new-webinar</span></div>
+          <div class="mbody">
+            <div style="border:2px dashed var(--line-strong);border-radius:14px;padding:22px;text-align:center;margin-bottom:18px;background:var(--bg-alt)">
+              <div style="font-size:26px;margin-bottom:6px;color:var(--gray-2)">&#9654;</div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:3px">Drop your video here</div>
+              <div style="font-size:12px;color:var(--gray-2)">MP4, MOV &middot; up to 10 GB</div>
+            </div>
+            <div class="proc">
+              <div class="pstep done">
+                <span class="ico" style="color:var(--teal)">&#10003;</span>
+                <span>Video uploaded <span style="color:var(--gray-2)">&middot; 2.1 GB</span></span>
+              </div>
+              <div class="pstep active">
+                <span class="ico" style="color:var(--teal)">&#9679;</span>
+                <span>Generating transcript <span style="color:var(--gray-2)">&middot; 38 min video</span></span>
+                <span class="prog-pct">68%</span>
+              </div>
+              <div class="pstep pending">
+                <span class="ico">&#9675;</span>
+                <span>Suggesting title &amp; quiz questions</span>
+              </div>
+            </div>
+            <div style="margin-top:14px;padding:12px 14px;background:var(--bg-alt);border-radius:10px;border:1px solid var(--line)">
+              <div style="font-size:10px;font-weight:600;color:var(--gray-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Preview &middot; when ready</div>
+              <div style="font-size:13px;font-weight:600;color:var(--gray-2);line-height:1.3">&ldquo;The Metabolic Shift: 3 Signals That Change How Your Body Burns Fat&rdquo;</div>
+              <div style="font-size:11px;color:var(--gray-2);margin-top:4px">5 quiz questions suggested &middot; transcript ready</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plan-step flip rv">
+      <div class="copy">
+        <div class="kicker">Manage &middot; Users &amp; roles</div>
+        <h3 class="h3">Every person, every action, one place.</h3>
+      </div>
+      <div class="rv2">
+        <div class="mock">
+          <div class="mbar"><i></i><i></i><i></i><span class="u">admin.blink.mindvalley.com / users</span></div>
+          <div class="mbody">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)">
+              <div class="ava"></div>
+              <div>
+                <div style="font-size:14px;font-weight:600">sarah.kim@gmail.com</div>
+                <div style="font-size:11px;color:var(--gray-2)">User (Registered) &middot; Last active 2h ago</div>
+              </div>
+              <div style="margin-left:auto;font-size:11px;font-weight:600;color:var(--teal);border:1px solid rgba(0,150,145,.25);border-radius:7px;padding:5px 10px">Full record</div>
+            </div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-dot"></div><div class="tl-body">Quiz completed <span>&middot; Segment: 5&ndash;10 kg</span></div><div class="tl-time">2d ago</div></div>
+              <div class="tl-item"><div class="tl-dot"></div><div class="tl-body">Watched 38 / 40 min <span>&middot; 95% complete</span></div><div class="tl-time">Yesterday</div></div>
+              <div class="tl-item"><div class="tl-dot"></div><div class="tl-body">Email opened <span>&middot; &ldquo;You stopped at the sleep section&rdquo;</span></div><div class="tl-time">3h ago</div></div>
+              <div class="tl-item"><div class="tl-dot"></div><div class="tl-body">Sales page viewed <span>&middot; Variant 1 (Dropdown)</span></div><div class="tl-time">45m ago</div></div>
+              <div class="tl-item"><div class="tl-dot" style="background:rgba(0,150,145,.3)"></div><div class="tl-body" style="color:var(--gray-2)">Quiz answered in room <span>&middot; &ldquo;Staying consistent&rdquo;</span></div><div class="tl-time">18m ago</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOUNDATION -->
+<div class="plan-section alt">
+  <div class="wrap">
+    <div class="sec-intro center rv">
+      <div class="eyebrow">The foundation</div>
+      <h2 class="h2">Every single point, captured.</h2>
+    </div>
+    <div class="funnel rv">
+      <div class="fst"><div class="fn">01</div><h4>Quiz</h4><div class="bar"></div><div class="ev">quiz_start</div><div class="ev">answer_selected</div><div class="ev">segment_assigned</div></div>
+      <div class="fst"><div class="fn">02</div><h4>Register</h4><div class="bar"></div><div class="ev">page_view</div><div class="ev">register</div><div class="ev">source</div></div>
+      <div class="fst"><div class="fn">03</div><h4>Show up</h4><div class="bar"></div><div class="ev">watch_choice</div><div class="ev">reminder_sent</div><div class="ev">showed_up</div></div>
+      <div class="fst"><div class="fn">04</div><h4>Watch</h4><div class="bar"></div><div class="ev">progress / sec</div><div class="ev">drop_off</div><div class="ev">complete</div></div>
+      <div class="fst"><div class="fn">05</div><h4>Offer</h4><div class="bar"></div><div class="ev">variant_served</div><div class="ev">offer_view</div><div class="ev">cta_click</div></div>
+      <div class="fst"><div class="fn">06</div><h4>Buy</h4><div class="bar"></div><div class="ev">checkout_start</div><div class="ev">purchase</div><div class="ev">revenue</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ⑩ ROADMAP -->
+<section class="ch" id="roadmap">
+  <div class="wrap">
+    <span class="ch-num rv">08</span>
+    <div class="narrow rv" style="text-align:center">
+      <div class="ch-label" style="text-align:center">How we get there</div>
+      <h2 class="narr center">Three phases. Real value from the very first one.</h2>
+    </div>
+    <div class="phases rv2">
+      <div class="ph p1">
+        <div class="pn">Phase 1 <span class="tag now">Build now</span></div>
+        <h3>The fully tracked funnel</h3>
+        <ul>
+          <li>Quiz and registration widgets for any landing page</li>
+          <li>Native masterclass room with live chat and pinned questions</li>
+          <li>Show-up and sales emails that actually deliver</li>
+          <li>Two adaptive sales pages, served by behaviour</li>
+          <li>Every event captured from day one</li>
+          <li>AI webinar creation: upload video → auto transcript, title, quiz questions</li>
+        </ul>
+      </div>
+      <div class="ph p2">
+        <div class="pn">Phase 2 <span class="tag next">Next</span></div>
+        <h3>Adaptive &amp; self-optimising</h3>
+        <ul>
+          <li>Intelligent prompts timed to the video</li>
+          <li>Learning gaps surfaced from how a person watched</li>
+          <li>Auto CRO across every page and email</li>
+          <li>Quiz classification gets smarter with AI</li>
+        </ul>
+      </div>
+      <div class="ph p3">
+        <div class="pn">Phase 3 <span class="tag later">Long game</span></div>
+        <h3>Powered by memory</h3>
+        <ul>
+          <li>A lasting memory profile across all webinars</li>
+          <li>AI skills reused across every partner</li>
+          <li>The partner network opens: Ziva and beyond</li>
+          <li>Experiences that compound across brands and time</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<div class="closing">
+  <div class="wrap">
+    <h2 class="big rv">The webinar that finally remembers.</h2>
+    <p class="sub rv2">Every masterclass that runs on Blink makes the next one smarter. That's the compounding we've been missing.</p>
+  </div>
+</div>
+
+<script>
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); }
+    });
+  }, { threshold: .07, rootMargin: "0px 0px -5% 0px" });
+  document.querySelectorAll('.rv,.rv2,.rv3').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>

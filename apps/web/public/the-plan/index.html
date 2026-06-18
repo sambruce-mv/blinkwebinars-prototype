@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blink Webinars &middot; The webinar that remembers</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --bg-alt:#f5f5f7;
+    --ink:#1d1d1f;
+    --gray:#6e6e73;
+    --gray-2:#86868b;
+    --line:#e3e3e6;
+    --line-strong:#d2d2d7;
+    --blue:#009691;
+    --blue-dim:#007d7a;
+    --radius:22px;
+    --maxw:1000px;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;letter-spacing:-.01em}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .narrow{max-width:760px}
+
+  h1,h2,h3{font-weight:600;line-height:1.06;letter-spacing:-.025em}
+  .eyebrow{font-size:14px;font-weight:600;color:var(--blue);letter-spacing:0;margin-bottom:14px}
+  .display{font-size:clamp(40px,6.6vw,80px);font-weight:600}
+  .h2{font-size:clamp(30px,4.4vw,52px);font-weight:600}
+  .h3{font-size:clamp(22px,2.6vw,30px);font-weight:600}
+  .sub{font-size:clamp(18px,1.9vw,23px);color:var(--gray);font-weight:400;line-height:1.42}
+  .small{font-size:16px;color:var(--gray);line-height:1.5}
+
+  .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:52px;max-width:1100px}
+  .mark{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .mark .dot{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+  .nav-tag{font-size:12px;color:var(--gray-2);font-weight:500}
+
+  .hero{text-align:center;padding:clamp(80px,15vh,150px) 0 clamp(56px,9vh,96px)}
+  .hero .display{max-width:16ch;margin:0 auto}
+  .hero .sub{max-width:40ch;margin:26px auto 0}
+  .hero .link{display:inline-flex;align-items:center;gap:5px;margin-top:30px;color:var(--blue);font-size:19px;font-weight:400}
+  .hero .link:hover{text-decoration:underline}
+  .hero .link::after{content:"›";font-size:20px;line-height:1}
+
+  section{padding:clamp(72px,12vh,128px) 0}
+  .alt{background:var(--bg-alt)}
+  .center{text-align:center}
+  .center .sub{margin-left:auto;margin-right:auto}
+  .sec-intro{max-width:720px;margin:0 auto}
+  .sec-intro .h2{margin-top:0}
+  .sec-intro .sub{margin-top:20px}
+
+  .probs{margin-top:64px;display:grid;gap:0}
+  .prob{display:grid;grid-template-columns:64px 1fr;gap:24px;padding:30px 0;border-top:1px solid var(--line-strong);align-items:start}
+  .prob:last-child{border-bottom:1px solid var(--line-strong)}
+  .prob .pn{font-size:19px;color:var(--gray-2);font-weight:600}
+  .prob h3{font-size:22px;margin-bottom:7px}
+  .prob p{color:var(--gray);font-size:17px;max-width:60ch}
+
+  .manifesto{text-align:center;padding:clamp(96px,16vh,168px) 0}
+  .manifesto p{font-size:clamp(28px,4.2vw,46px);font-weight:600;letter-spacing:-.025em;line-height:1.16;max-width:20ch;margin:0 auto;color:var(--ink)}
+
+  .step{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,88px);align-items:center;padding:clamp(54px,8vh,80px) 0}
+  .step.flip .copy{order:2}
+  .step .kicker{font-size:14px;font-weight:600;color:var(--blue);margin-bottom:14px}
+  .step .h3{margin-bottom:16px}
+  .step p{color:var(--gray);font-size:18px;line-height:1.5;max-width:44ch}
+  .feat{list-style:none;margin-top:22px}
+  .feat li{font-size:16px;color:var(--ink);padding:11px 0;border-top:1px solid var(--line);display:flex;gap:11px;align-items:baseline}
+  .feat li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue);transform:translateY(-2px);flex:none}
+  .measured{margin-top:24px}
+  .measured .ml{font-size:12px;font-weight:600;color:var(--gray-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:11px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-size:12.5px;color:var(--gray);background:var(--bg-alt);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-weight:500}
+  .alt .chip{background:#fff}
+
+  .mock{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px -36px rgba(0,0,0,.22)}
+  .alt .mock{box-shadow:0 24px 70px -34px rgba(0,0,0,.28)}
+  .mbar{display:flex;align-items:center;gap:6px;padding:12px 15px;background:var(--bg-alt);border-bottom:1px solid var(--line)}
+  .mbar i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);display:block}
+  .mbar .u{margin-left:11px;font-size:11px;color:var(--gray-2)}
+  .mbody{padding:24px}
+  .mk{font-size:11px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.06em}
+  .mt{font-size:21px;font-weight:600;letter-spacing:-.02em;margin:8px 0 5px;line-height:1.12}
+  .ms{font-size:13px;color:var(--gray);margin-bottom:18px}
+  .in{height:42px;border-radius:11px;border:1px solid var(--line-strong);background:#fff;display:flex;align-items:center;padding:0 14px;font-size:13px;color:var(--gray-2);margin-bottom:10px}
+  .brow{display:flex;gap:10px;margin-top:4px}
+  .btn{flex:1;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+  .btn.pri{background:var(--blue);color:#fff}
+  .btn.gho{border:1px solid var(--line-strong);color:var(--ink)}
+  .host{display:flex;align-items:center;gap:11px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+  .ava{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#d2d2d7,#a1a1a6)}
+
+  .prog{display:flex;gap:6px;margin-bottom:18px}
+  .prog i{height:4px;flex:1;border-radius:4px;background:var(--line-strong)}
+  .prog i.on{background:var(--blue)}
+  .opt{border:1px solid var(--line-strong);border-radius:12px;padding:14px 15px;font-size:14px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+  .opt .tk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-strong)}
+  .opt.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,150,145,.12)}
+  .opt.sel .tk{background:var(--blue);border-color:var(--blue)}
+
+  .player{position:relative;border-radius:0;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(150deg,#2b2d33,#0f1012)}
+  .player .live{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.34);padding:5px 9px;border-radius:7px}
+  .player .live i{width:6px;height:6px;border-radius:50%;background:#ff5a5a}
+  .player .vw{position:absolute;top:14px;right:14px;font-size:11px;color:rgba(255,255,255,.78);background:rgba(0,0,0,.34);padding:5px 9px;border-radius:7px}
+  .player .ply{position:absolute;inset:0;display:grid;place-items:center}
+  .player .ply div{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center}
+  .player .ply div::after{content:"";border-left:16px solid #1d1d1f;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+  .scr{position:absolute;left:0;right:0;bottom:0;padding:14px 15px;background:linear-gradient(to top,rgba(0,0,0,.5),transparent)}
+  .scr .trk{height:4px;border-radius:4px;background:rgba(255,255,255,.28);position:relative}
+  .scr .trk .fl{position:absolute;left:0;top:0;bottom:0;width:46%;background:#fff;border-radius:4px}
+  .scr .trk .fl::after{content:"";position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:#fff}
+  .scr .mk2{position:absolute;top:-3px;width:2px;height:10px;background:var(--blue)}
+  .scr .mm{display:flex;justify-content:space-between;margin-top:9px;font-size:10.5px;color:rgba(255,255,255,.7)}
+
+  .mail{display:flex;gap:12px;padding:14px 13px;border:1px solid var(--line);border-radius:13px;margin-bottom:9px;align-items:center}
+  .mail .d{width:8px;height:8px;border-radius:50%;flex:none}
+  .mail .d.ok{background:var(--blue)}.mail .d.q{background:var(--line-strong)}
+  .mail .mtt{flex:1}.mail .mtt b{font-size:13.5px;display:block}.mail .mtt span{font-size:11px;color:var(--gray-2)}
+  .mail .w{font-size:11px;color:var(--gray-2)}
+
+  .vars{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .var{border:1px solid var(--line-strong);border-radius:14px;padding:17px;background:#fff}
+  .var.sp{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,150,145,.1)}
+  .var .vt{font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+  .var .vh{font-size:16px;font-weight:600;margin:7px 0 3px;letter-spacing:-.01em}
+  .var .vs{font-size:11px;color:var(--gray-2);margin-bottom:13px}
+  .var .ln{height:7px;border-radius:5px;background:var(--bg-alt);margin-bottom:7px}
+  .var .ln.s{width:70%}
+  .var .vp{font-size:22px;font-weight:600;margin:13px 0 11px;letter-spacing:-.02em}
+  .var .vb{height:34px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:500}
+
+  .funnel{margin-top:60px;border:1px solid var(--line-strong);border-radius:var(--radius);overflow:hidden;background:#fff;display:grid;grid-template-columns:repeat(6,1fr)}
+  .fst{padding:24px 18px;border-right:1px solid var(--line)}
+  .fst:last-child{border-right:none}
+  .fst .fn{font-size:13px;font-weight:600;color:var(--gray-2)}
+  .fst h4{font-size:17px;font-weight:600;margin:6px 0 0}
+  .fst .bar{height:5px;border-radius:5px;background:var(--blue);margin:16px 0;opacity:.9}
+  .fst:nth-child(1) .bar{width:100%}.fst:nth-child(2) .bar{width:88%}.fst:nth-child(3) .bar{width:71%}
+  .fst:nth-child(4) .bar{width:58%}.fst:nth-child(5) .bar{width:44%}.fst:nth-child(6) .bar{width:33%}
+  .fst .ev{font-size:12px;color:var(--gray);padding:6px 0;border-top:1px solid var(--line)}
+  .tnote{margin-top:28px;text-align:center;font-size:18px;color:var(--gray);max-width:60ch;margin-left:auto;margin-right:auto}
+  .tnote b{color:var(--ink);font-weight:600}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:32px 28px}
+  .alt .card{box-shadow:0 1px 0 rgba(0,0,0,.02)}
+  .card .ic{width:44px;height:44px;border-radius:12px;background:rgba(0,150,145,.1);color:var(--blue);display:grid;place-items:center;font-size:19px;font-weight:600;margin-bottom:18px}
+  .card h3{font-size:21px;margin-bottom:9px}
+  .card p{font-size:15.5px;color:var(--gray);line-height:1.5}
+
+  .net{margin-top:56px;display:flex;flex-direction:column;align-items:center;gap:0}
+  .brain{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line-strong);box-shadow:0 20px 50px -30px rgba(0,150,145,.5)}
+  .brain b{font-size:19px;font-weight:600}.brain span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-top:2px;text-align:center}
+  .stem{width:1px;height:44px;background:var(--line-strong)}
+  .nrow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .nnode{border:1px solid var(--line-strong);border-radius:14px;padding:18px 26px;background:#fff;text-align:center;min-width:150px}
+  .nnode b{font-size:15px;display:block}.nnode span{font-size:12px;color:var(--gray-2)}
+  .nnode.fut{border-style:dashed;color:var(--gray-2)}
+
+  .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px}
+  .ph{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:32px 28px}
+  .ph.p1{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,150,145,.08)}
+  .ph .pt{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .ph .pn{font-size:13px;font-weight:600;color:var(--gray-2);text-transform:uppercase;letter-spacing:.05em}
+  .ph .tag{font-size:11px;font-weight:600;padding:5px 11px;border-radius:100px}
+  .ph .tag.now{background:var(--blue);color:#fff}
+  .ph .tag.next{background:rgba(0,150,145,.1);color:var(--blue)}
+  .ph .tag.later{border:1px solid var(--line-strong);color:var(--gray-2)}
+  .ph h3{font-size:22px;margin-bottom:15px}
+  .ph ul{list-style:none}
+  .ph li{font-size:15px;color:var(--gray);padding:10px 0;border-top:1px solid var(--line);line-height:1.4}
+
+  .why{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+  .why div b{font-size:19px;font-weight:600;display:block;margin-bottom:9px}
+  .why div p{font-size:15.5px;color:var(--gray);line-height:1.5}
+
+  .ask{text-align:center}
+  .ask .h2{max-width:18ch;margin:0 auto 22px}
+  .ask .sub{max-width:50ch;margin:0 auto 36px}
+  .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .a{padding:14px 28px;border-radius:100px;font-size:16px;font-weight:500}
+  .a.pri{background:var(--blue);color:#fff}
+  .a.gho{border:1px solid var(--line-strong);color:var(--blue)}
+
+  footer{border-top:1px solid var(--line);padding:32px 0;background:var(--bg-alt)}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--gray-2);max-width:1100px}
+
+  /* widget badge */
+  .widget-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(0,150,145,.08);border:1px solid rgba(0,150,145,.2);border-radius:7px;padding:5px 10px;margin-top:16px;letter-spacing:.04em;text-transform:uppercase}
+  .widget-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
+
+  /* roles grid */
+  .roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  .role{border:1px solid var(--line);border-radius:11px;padding:14px}
+  .role.hi{border-color:rgba(0,150,145,.3);background:rgba(0,150,145,.04)}
+  .role .rt{font-size:10px;font-weight:700;color:var(--blue);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+  .role .rn{font-size:14px;font-weight:600;margin-bottom:4px}
+  .role .rs{font-size:12px;color:var(--gray)}
+  .role.dim .rt{color:var(--gray-2)}
+  .role.dim .rn{color:var(--gray)}
+
+  /* process steps */
+  .proc{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .pstep{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff}
+  .pstep.done{color:var(--ink)}
+  .pstep.active{border-color:var(--blue);background:rgba(0,150,145,.05)}
+  .pstep.pending{color:var(--gray-2)}
+  .pstep .ico{font-size:14px;width:20px;text-align:center;flex:none}
+  .pstep .prog-pct{margin-left:auto;font-size:11px;color:var(--blue)}
+
+  /* timeline */
+  .timeline{display:flex;flex-direction:column;gap:0}
+  .tl-item{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+  .tl-dot{width:7px;height:7px;border-radius:50%;background:var(--blue);margin-top:5px;flex:none}
+  .tl-body{flex:1;font-size:12px;line-height:1.4}
+  .tl-body span{color:var(--gray-2)}
+  .tl-time{font-size:11px;color:var(--gray-2);white-space:nowrap}
+
+  /* chat panel */
+  .room-wrap{display:grid;grid-template-columns:1fr 200px}
+  .chat-panel{border-left:1px solid var(--line);padding:13px;background:var(--bg-alt);overflow:hidden}
+  .pinned-q{background:rgba(0,150,145,.07);border:1px solid rgba(0,150,145,.18);border-radius:9px;padding:10px;margin-bottom:12px}
+  .pinned-label{font-size:9px;font-weight:700;color:var(--blue);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+  .pinned-title{font-size:11px;font-weight:600;margin-bottom:7px;line-height:1.3}
+  .c-opt{font-size:10px;border:1px solid var(--line-strong);border-radius:6px;padding:5px 8px;margin-bottom:4px;background:#fff}
+  .c-opt.sel{border-color:var(--blue);background:rgba(0,150,145,.07);color:var(--blue)}
+  .chat-head{font-size:9.5px;color:var(--gray-2);margin-bottom:8px;font-weight:500}
+  .chat-msg{font-size:10.5px;margin-bottom:6px;line-height:1.4}
+  .chat-msg span{color:var(--gray)}
+  .chat-note{font-size:10px;color:var(--gray-2);line-height:1.4;margin-top:4px}
+
+  .rv{opacity:0;transform:translateY(20px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+  .rv.show{opacity:1;transform:none}
+
+  @media(max-width:880px){
+    .step{grid-template-columns:1fr;gap:32px}
+    .step.flip .copy{order:0}
+    .grid3,.phases,.why{grid-template-columns:1fr}
+    .funnel{grid-template-columns:1fr 1fr}
+    .fst:nth-child(2n){border-right:none}
+    .room-wrap{grid-template-columns:1fr}
+    .chat-panel{border-left:none;border-top:1px solid var(--line)}
+  }
+  @media(max-width:540px){
+    .funnel{grid-template-columns:1fr}
+    .fst{border-right:none;border-bottom:1px solid var(--line)}
+    .vars{grid-template-columns:1fr}
+    .prob{grid-template-columns:1fr;gap:6px}
+    .roles{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <div>
+      <svg width="140" height="21" viewBox="0 0 210 31" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BlinkWebinars">
+        <path d="M202.064 0.000137329C206.48 0.000137136 210.055 3.61012 209.995 8.04488C209.938 12.1307 206.692 15.5694 202.616 15.8454C199.133 16.0801 196.091 14.0657 194.796 11.1092C194.457 10.3352 193.689 9.83718 192.842 9.83718C192.125 9.83718 191.456 10.1988 191.06 10.7984C190.13 12.1973 188.541 13.1173 186.739 13.1173C183.687 13.1141 181.251 10.478 181.587 7.35651C181.835 5.05031 183.646 3.15015 185.943 2.80755C188.062 2.49033 189.991 3.4642 191.053 5.05665C191.453 5.6562 192.119 6.02735 192.842 6.02735C193.696 6.02735 194.46 5.51979 194.803 4.73943C196.03 1.94788 198.819 0.000137471 202.064 0.000137329Z" fill="#077E98"/>
+        <path d="M9.26 30.48C8.15 30.48 7.12 30.235 6.17 29.745C5.23 29.245 4.51 28.6 4.01 27.81H3.185L3.95 26.955V30H0.845V8.52H4.085V16.74L4.16 16.755C4.65 15.965 5.35 15.335 6.26 14.865C7.18 14.385 8.18 14.145 9.26 14.145C11.35 14.145 13.09 14.895 14.48 16.395C15.88 17.895 16.58 19.85 16.58 22.26C16.58 24.65 15.885 26.62 14.495 28.17C13.105 29.71 11.36 30.48 9.26 30.48ZM8.675 27.63C10.005 27.63 11.12 27.13 12.02 26.13C12.92 25.13 13.37 23.845 13.37 22.275C13.37 20.705 12.915 19.43 12.005 18.45C11.105 17.47 9.995 16.98 8.675 16.98C7.365 16.98 6.255 17.47 5.345 18.45C4.435 19.43 3.98 20.7 3.98 22.26C3.97 23.83 4.415 25.12 5.315 26.13C6.225 27.13 7.345 27.63 8.675 27.63ZM19.5899 30V8.52H22.8299V30H19.5899ZM26.9583 30V14.625H30.1983V30H26.9583ZM28.5783 11.82C28.0183 11.82 27.5383 11.625 27.1383 11.235C26.7483 10.835 26.5533 10.355 26.5533 9.795C26.5533 9.225 26.7483 8.75 27.1383 8.37C27.5383 7.99 28.0183 7.8 28.5783 7.8C29.1483 7.8 29.6233 7.99 30.0033 8.37C30.3833 8.75 30.5733 9.225 30.5733 9.795C30.5733 10.355 30.3833 10.835 30.0033 11.235C29.6233 11.625 29.1483 11.82 28.5783 11.82ZM34.2868 30V14.625H37.3918V17.37L36.9718 16.875H37.4818C37.9418 16.075 38.6368 15.42 39.5668 14.91C40.4968 14.4 41.4718 14.145 42.4918 14.145C44.2618 14.145 45.6418 14.67 46.6318 15.72C47.6218 16.77 48.1168 18.215 48.1168 20.055V30H44.8768V20.67C44.8768 19.46 44.5868 18.54 44.0068 17.91C43.4268 17.28 42.5618 16.965 41.4118 16.965C40.3118 16.965 39.3868 17.39 38.6368 18.24C37.8968 19.09 37.5268 20.12 37.5268 21.33V30H34.2868ZM53.5548 26.955L53.5698 23.04L61.7448 14.625H65.8998L53.5548 26.955ZM51.8598 30V8.52H55.0998V30H51.8598ZM62.1498 30L56.9298 21.99L59.1948 19.74L66.1548 30H62.1498ZM71.2952 30.015L66.3902 14.625H69.6752L72.6152 24.69L72.9902 26.01H73.0802L73.4552 24.765L76.6202 14.625H79.6352L82.7702 24.69L83.1602 25.98H83.2502L83.6252 24.72L86.5952 14.625H89.7452L84.7802 30.015H81.6902L78.3752 19.605L78.0752 18.48H77.9852L77.6702 19.605L74.4002 30.015H71.2952ZM98.3898 30.48C96.0998 30.48 94.2198 29.71 92.7498 28.17C91.2898 26.63 90.5598 24.67 90.5598 22.29C90.5598 19.94 91.2848 17.995 92.7348 16.455C94.1848 14.915 96.0198 14.145 98.2398 14.145C100.46 14.145 102.26 14.825 103.64 16.185C105.02 17.545 105.71 19.255 105.71 21.315V22.935H92.2848V20.76H102.515C102.455 19.64 102.04 18.715 101.27 17.985C100.51 17.255 99.4998 16.89 98.2398 16.89C96.8998 16.89 95.8098 17.375 94.9698 18.345C94.1298 19.315 93.7098 20.615 93.7098 22.245C93.7098 23.935 94.1798 25.28 95.1198 26.28C96.0598 27.28 97.2348 27.78 98.6448 27.78C99.3048 27.78 99.8798 27.69 100.37 27.51C100.86 27.32 101.3 27.065 101.69 26.745C102.08 26.415 102.52 25.895 103.01 25.185L105.365 26.565C104.765 27.605 104.135 28.385 103.475 28.905C102.815 29.425 102.085 29.815 101.285 30.075C100.485 30.345 99.5198 30.48 98.3898 30.48ZM117.154 30.48C116.044 30.48 115.014 30.235 114.064 29.745C113.124 29.245 112.404 28.6 111.904 27.81H111.079L111.844 26.955V30H108.739V8.52H111.979V16.74L112.054 16.755C112.544 15.965 113.244 15.335 114.154 14.865C115.074 14.385 116.074 14.145 117.154 14.145C119.244 14.145 120.984 14.895 122.374 16.395C123.774 17.895 124.474 19.85 124.474 22.26C124.474 24.65 123.779 26.62 122.389 28.17C120.999 29.71 119.254 30.48 117.154 30.48ZM116.569 27.63C117.899 27.63 119.014 27.13 119.914 26.13C120.814 25.13 121.264 23.845 121.264 22.275C121.264 20.705 120.809 19.43 119.899 18.45C118.999 17.47 117.889 16.98 116.569 16.98C115.259 16.98 114.149 17.47 113.239 18.45C112.329 19.43 111.874 20.7 111.874 22.26C111.864 23.83 112.309 25.12 113.209 26.13C114.119 27.13 115.239 27.63 116.569 27.63ZM127.709 30V14.625H130.949V30H127.709ZM129.329 11.82C128.769 11.82 128.289 11.625 127.889 11.235C127.499 10.835 127.304 10.355 127.304 9.795C127.304 9.225 127.499 8.75 127.889 8.37C128.289 7.99 128.769 7.8 129.329 7.8C129.899 7.8 130.374 7.99 130.754 8.37C131.134 8.75 131.324 9.225 131.324 9.795C131.324 10.355 131.134 10.835 130.754 11.235C130.374 11.625 129.329 11.82 129.329 11.82ZM135.038 30V14.625H138.143V17.37L137.723 16.875H138.233C138.693 16.075 139.388 15.42 140.318 14.91C141.248 14.4 142.223 14.145 143.243 14.145C145.013 14.145 146.393 14.67 147.383 15.72C148.373 16.77 148.868 18.215 148.868 20.055V30H145.628V20.67C145.628 19.46 145.338 18.54 144.758 17.91C144.178 17.28 143.313 16.965 142.163 16.965C141.063 16.965 140.138 17.39 139.388 18.24C138.648 19.09 138.278 20.12 138.278 21.33V30H135.038ZM157.411 30.48C155.711 30.48 154.331 30.01 153.271 29.07C152.221 28.12 151.696 26.89 151.696 25.38C151.696 23.82 152.301 22.58 153.511 21.66C154.721 20.73 156.286 20.265 158.206 20.265C159.016 20.265 159.806 20.355 160.576 20.535C161.356 20.705 161.991 20.925 162.481 21.195V20.265C162.481 19.215 162.111 18.375 161.371 17.745C160.641 17.105 159.696 16.785 158.536 16.785C157.886 16.785 157.336 16.86 156.886 17.01C156.446 17.16 156.051 17.35 155.701 17.58C155.361 17.8 155.041 18.065 154.741 18.375C154.441 18.675 154.291 18.825 154.291 18.825L152.236 17.04C152.236 17.04 152.451 16.83 152.881 16.41C153.321 15.98 153.811 15.595 154.351 15.255C154.901 14.915 155.521 14.645 156.211 14.445C156.901 14.245 157.736 14.145 158.716 14.145C160.856 14.145 162.536 14.69 163.756 15.78C164.976 16.86 165.586 18.36 165.586 20.28V30H162.481V26.475L163.411 27.855H162.406C161.926 28.635 161.236 29.27 160.336 29.76C159.446 30.24 158.471 30.48 157.411 30.48ZM158.041 27.96C159.291 27.96 160.341 27.515 161.191 26.625C162.041 25.735 162.471 24.65 162.481 23.37V23.355C162.011 23.055 161.451 22.82 160.801 22.65C160.161 22.48 159.481 22.395 158.761 22.395C157.571 22.395 156.621 22.635 155.911 23.115C155.211 23.595 154.861 24.315 154.861 25.275C154.861 26.085 155.156 26.735 155.746 27.225C156.346 27.715 157.111 27.96 158.041 27.96ZM169.334 30V14.625H172.424V17.43L172.034 17.055H172.514C172.824 16.215 173.394 15.52 174.224 14.97C175.054 14.42 175.924 14.145 176.834 14.145C177.094 14.145 177.359 14.165 177.629 14.205C177.909 14.245 178.159 14.3 178.379 14.37C178.609 14.44 178.724 14.475 178.724 14.475V17.685C178.724 17.685 178.574 17.64 178.274 17.55C177.974 17.45 177.659 17.375 177.329 17.325C176.999 17.265 176.719 17.235 176.489 17.235C175.399 17.235 174.474 17.655 173.714 18.495C172.954 19.325 172.574 20.365 172.574 21.615V30H169.334Z" fill="#003A47"/>
+      </svg>
+    </div>
+    <div style="display:flex;align-items:center;gap:20px">
+      <a href="#phases" style="font-size:13px;font-weight:600;color:var(--blue);text-decoration:none">Phase 1</a>
+      <div class="nav-tag">The Plan</div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow rv">A new acquisition engine for Mindvalley</div>
+    <h1 class="display rv">The webinar that remembers you.</h1>
+    <p class="sub rv">One platform for the entire masterclass funnel. It captures every moment a person spends with us, and gets smarter with each one.</p>
+    <a href="#funnel" class="link rv">See how it works</a>
+  </div>
+</header>
+
+<!-- PROBLEM -->
+<section class="alt">
+  <div class="wrap">
+    <div class="sec-intro center rv">
+      <div class="eyebrow">The problem</div>
+      <h2 class="h2">Our biggest channel runs on tools that forget.</h2>
+      <p class="sub">Masterclasses bring people in. The software underneath treats every person as a stranger, every time, and measures almost none of it.</p>
+    </div>
+    <div class="probs">
+      <div class="prob rv"><div class="pn">01</div><div><h3>One funnel for everyone</h3><p>A first time visitor and a ten year member walk the same path. Nothing the platform knows changes what comes next.</p></div></div>
+      <div class="prob rv"><div class="pn">02</div><div><h3>Email that does not arrive</h3><p>Show up rates live or die on deliverability. Today reminders and offers land in spam, or never send. The leak is silent and large.</p></div></div>
+      <div class="prob rv"><div class="pn">03</div><div><h3>No real video signal</h3><p>We cannot see where attention holds and where it drops. Without the video curve, the masterclass is a black box.</p></div></div>
+      <div class="prob rv"><div class="pn">04</div><div><h3>No memory across the journey</h3><p>The quiz forgets what the masterclass learned. The sales page forgets both. Every step starts from zero.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="manifesto">
+  <div class="wrap"><p class="rv">What if every masterclass knew who was watching, and met them there.</p></div>
+</section>
+
+<!-- FUNNEL -->
+<section class="alt" id="funnel">
+  <div class="wrap">
+    <div class="sec-intro center rv">
+      <div class="eyebrow">The platform</div>
+      <h2 class="h2">The whole journey, on one set of rails.</h2>
+      <p class="sub">From the first quiz answer to the moment of purchase, Blink owns every step. That is what makes total measurement possible.</p>
+    </div>
+
+    <!-- 01 quiz -->
+    <div class="step">
+      <div class="copy rv">
+        <div class="kicker">Step 01 &middot; Quiz Widget</div>
+        <h3 class="h3">A quiz that classifies &mdash; embeddable on any page.</h3>
+        <p>Before anyone registers, a short quiz learns their goal, their starting point, and the gap between the two. The widget drops into any landing page with a single script tag &mdash; no engineering per campaign.</p>
+        <ul class="feat">
+          <li>Embed on Mindvalley.com, partner sites, or ads</li>
+          <li>Answers become signals, not dead form fields</li>
+          <li>Routes each person to the angle that fits</li>
+        </ul>
+        <div class="widget-badge">Embeddable widget</div>
+        <div class="measured" style="margin-top:16px"><div class="ml">What we measure</div><div class="chips"><span class="chip">quiz_start</span><span class="chip">answer_selected</span><span class="chip">segment_assigned</span><span class="chip">quiz_complete</span></div></div>
+      </div>
+      <div class="rv">
+        <div class="mock">
+          <div class="mbar"><i></i><i></i><i></i><span class="u">mindvalley.com/metabolic-masterclass</span></div>
+          <div style="padding:16px 18px 10px;background:var(--bg-alt);border-bottom:1px solid var(--line)">
+            <div style="font-size:11px;font-weight:600;color:var(--gray-2)">Mindvalley &middot; Free Masterclass</div>
+            <div style="font-size:17px;font-weight:600;margin-top:3px;letter-spacing:-.02em">The Metabolic Shift</div>
+          </div>
+          <div style="margin:14px;border:1.5px solid rgba(0,150,145,.3);border-radius:14px;overflow:hidden">
+            <div style="background:rgba(0,150,145,.07);padding:7px 13px;border-bottom:1px solid rgba(0,150,145,.14);font-size:9.5px;font-weight:700;color:var(--blue);letter-spacing:.08em;text-transform:uppercase">Blink Quiz Widget</div>
+            <div class="mbody" style="padding:16px">
+              <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+              <div class="mk">Question 3 of 5</div>
+              <div class="mt" style="font-size:17px">How much weight do you want to release?</div>
+              <div class="ms">Your answer shapes everything you see next.</div>
+              <div class="opt" style="font-size:13px;padding:11px 13px">Under 5 kg <span class="tk"></span></div>
+              <div class="opt sel" style="font-size:13px;padding:11px 13px">5 to 10 kg <span class="tk"></span></div>
+              <div class="opt" style="font-size:13px;padding:11px 13px">More than 10 kg <span class="tk"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 register -->
+    <div class="step flip">
+      <div class="copy rv">
+        <div class="kicker">Step 02 &middot; Registration Widget</div>
+        <h3 class="h3">A signup form that already knows the angle.</h3>
+        <p>The registration widget drops into any landing page. The promise adapts to what the quiz just learned &mdash; one host, one decision: when do you want to watch. Only the watch room lives on Blink&rsquo;s own URL.</p>
+        <ul class="feat">
+          <li>Embed on existing Mindvalley landing pages</li>
+          <li>Promise adapts to the visitor segment</li>
+          <li>Source and campaign carried through</li>
+        </ul>
+        <div class="widget-badge">Embeddable widget</div>
+        <div class="measured" style="margin-top:16px"><div class="ml">What we measure</div><div class="chips"><span class="chip">page_view</span><span class="chip">form_focus</span><span class="chip">register</span><span class="chip">source_attributed</span></div></div>
+      </div>
+      <div class="rv">
+        <div class="mock">
+          <div class="mbar"><i></i><i></i><i></i><span class="u">mindvalley.com/metabolic-masterclass</span></div>
+          <div style="padding:14px 18px;background:var(--bg-alt);border-bottom:1px solid var(--line)">
+            <div style="font-size:11px;color:var(--gray-2);font-weight:500">Your guide to the metabolic shift</div>
+          </div>
+          <div style="margin:14px;border:1.5px solid rgba(0,150,145,.3);border-radius:14px;overflow:hidden">
+            <div style="background:rgba(0,150,145,.07);padding:7px 13px;border-bottom:1px solid rgba(0,150,145,.14);font-size:9.5px;font-weight:700;color:var(--blue);letter-spacing:.08em;text-transform:uppercase">Blink Registration Widget</div>
+            <div class="mbody" style="padding:16px">
+              <div class="mk">Free masterclass</div>
+              <div class="mt" style="font-size:17px">The three signals that decide how your body burns fat.</div>
+              <div class="ms">A 40 minute session with the science, and the protocol.</div>
+              <div class="in">Your name</div>
+              <div class="in">Your email</div>
+              <div class="brow"><div class="btn pri">Watch now</div><div class="btn gho">Watch later</div></div>
+              <div class="host"><div class="ava"></div><div><b style="font-size:13px">Hosted by the trainer</b><span style="display:block;font-size:11px;color:var(--gray-2)">With Vishen introducing</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 schedule -->
+    <div class="step">
+      <div class="copy rv">
+        <div class="kicker">Step 03 &middot; Watch now or later</div>
+        <h3 class="h3">Meet people on their schedule.</h3>
+        <p>Some are ready now. Others need a reminder for the evening. Blink handles both, and the show up sequence fires for the ones who chose later.</p>
+        <ul class="feat">
+          <li>Instant access for the ready</li>
+          <li>Timezone aware reminders that land</li>
+          <li>Show up tracked as a real outcome</li>
+        </ul>
+        <div class="measured"><div class="ml">What we measure</div><div class="chips"><span class="chip">watch_choice</span><span class="chip">scheduled_at</span><span class="chip">reminder_sent</span><span class="chip">showed_up</span></div></div>
+      </div>
+      <div class="rv">
+        <div class="mock"><div class="mbar"><i></i><i></i><i></i><span class="u">blink.mindvalley.com/schedule</span></div>
+          <div class="mbody">
+            <div class="mk">You chose: watch later</div>
+            <div class="mt">When should we hold your seat?</div>
+            <div class="ms">We will remind you twice, so you do not miss it.</div>
+            <div class="opt">Tonight, 8:00 PM <span class="tk"></span></div>
+            <div class="opt sel">Tomorrow, 7:30 AM <span class="tk"></span></div>
+            <div class="opt">Saturday, 10:00 AM <span class="tk"></span></div>
+            <div class="btn pri" style="margin-top:6px">Confirm my seat</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 room -->
+    <div style="padding:clamp(54px,8vh,80px) 0">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,88px);align-items:start;margin-bottom:40px">
+        <div class="copy rv">
+          <div class="kicker">Step 04 &middot; The masterclass room</div>
+          <h3 class="h3">The masterclass lives here. Every second of attention, every voice in the room.</h3>
+          <p>The video plays inside Blink, never on a third party we cannot see into. A live chat panel sits alongside. Admins can pin quiz questions at any moment in the broadcast.</p>
+        </div>
+        <div class="rv">
+          <ul class="feat">
+            <li>Native player built for measurement first</li>
+            <li>Attention captured second by second</li>
+            <li>Live chat between attendees</li>
+            <li>Pinned quiz questions from the admin side</li>
+          </ul>
+          <div class="measured"><div class="ml">What we measure</div><div class="chips"><span class="chip">play</span><span class="chip">pause</span><span class="chip">progress/sec</span><span class="chip">rewatch</span><span class="chip">drop_off</span><span class="chip">complete</span><span class="chip">chat_sent</span><span class="chip">quiz_answered</span></div></div>
+        </div>
+      </div>
+      <div class="rv">
+        <div class="mock">
+          <div class="mbar"><i></i><i></i><i></i><span class="u">blink.mindvalley.com/room/the-metabolic-shift</span></div>
+          <div style="display:grid;grid-template-columns:1fr 300px">
+            <div class="player">
+              <div class="live"><i></i> Live</div>
+              <div class="vw">1,284 watching</div>
+              <div class="ply"><div></div></div>
+              <div class="scr">
+                <div class="trk"><div class="fl"></div><span class="mk2" style="left:28%"></span><span class="mk2" style="left:63%"></span><span class="mk2" style="left:81%"></span></div>
+                <div class="mm"><span>18:24</span><span>attention markers</span><span>40:00</span></div>
+              </div>
+            </div>
+            <div class="chat-panel" style="border-left:1px solid var(--line);padding:20px;background:var(--bg-alt);display:flex;flex-direction:column;gap:0">
+              <div class="pinned-q">
+                <div class="pinned-label">&#128204; Pinned question</div>
+                <div class="pinned-title">What is your biggest challenge?</div>
+                <div class="c-opt">Starting out</div>
+                <div class="c-opt sel">Staying consistent &#10003;</div>
+              </div>
+              <div class="chat-head">Live chat &middot; 284 watching</div>
+              <div class="chat-msg"><b>Sarah K.</b> <span>This is life-changing!</span></div>
+              <div class="chat-msg"><b>Miguel R.</b> <span>The shift point&hellip;</span></div>
+              <div class="chat-msg"><b>Priya S.</b> <span>Mind blown &#128080;</span></div>
+              <div class="chat-note">Admin pinned a quiz &#8593;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05 email -->
+    <div class="step">
+      <div class="copy rv">
+        <div class="kicker">Step 05 &middot; Email that shows up and sells</div>
+        <h3 class="h3">Reminders that arrive. Offers that follow the behavior.</h3>
+        <p>Deliverability is a first class feature, not an afterthought. Show up sequences, replay nudges, and sales emails all fire from the platform that holds the behavior.</p>
+        <ul class="feat">
+          <li>Built in sending, owned reputation</li>
+          <li>Sequences keyed to what each person did</li>
+          <li>Opens and clicks tied to the same record</li>
+        </ul>
+        <div class="measured"><div class="ml">What we measure</div><div class="chips"><span class="chip">email_sent</span><span class="chip">delivered</span><span class="chip">email_open</span><span class="chip">email_click</span></div></div>
+      </div>
+      <div class="rv">
+        <div class="mock"><div class="mbar"><i></i><i></i><i></i><span class="u">blink.mindvalley.com/sequences</span></div>
+          <div class="mbody">
+            <div class="mail"><span class="d ok"></span><div class="mtt"><b>You are confirmed for the masterclass</b><span>Confirmation &middot; opened</span></div><div class="w">Sent</div></div>
+            <div class="mail"><span class="d ok"></span><div class="mtt"><b>Starting in one hour</b><span>Show up reminder &middot; delivered</span></div><div class="w">Sent</div></div>
+            <div class="mail"><span class="d"></span><div class="mtt"><b>You stopped at the part on sleep</b><span>Replay nudge &middot; behavior based</span></div><div class="w">Queued</div></div>
+            <div class="mail"><span class="d q"></span><div class="mtt"><b>Your spot closes tonight</b><span>Sales email &middot; scheduled</span></div><div class="w">+18h</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 06 adaptive -->
+    <div class="step flip">
+      <div class="copy rv">
+        <div class="kicker">Step 06 &middot; Adaptive sales pages</div>
+        <h3 class="h3">The offer page changes with the person in front of it.</h3>
+        <p>Someone who watched to the end sees a different page than someone who left at minute ten. Two proven layouts, served by behavior, not guesswork.</p>
+        <ul class="feat">
+          <li>The dropdown page for warm, complete viewers</li>
+          <li>The special page for partial or hesitant viewers</li>
+          <li>Selection driven by watch depth and history</li>
+        </ul>
+        <div class="measured"><div class="ml">What we measure</div><div class="chips"><span class="chip">variant_served</span><span class="chip">offer_view</span><span class="chip">cta_click</span><span class="chip">checkout_start</span><span class="chip">purchase</span></div></div>
+      </div>
+      <div class="rv">
+        <div class="mock"><div class="mbar"><i></i><i></i><i></i><span class="u">blink.mindvalley.com/offer</span></div>
+          <div class="mbody">
+            <div class="vars">
+              <div class="var"><div class="vt">Variant 1 &middot; Dropdown</div><div class="vh">Join the full program</div><div class="vs">Served to complete viewers</div><div class="ln"></div><div class="ln"></div><div class="ln s"></div><div class="vp">$499</div><div class="vb">Enroll now</div></div>
+              <div class="var sp"><div class="vt">Variant 2 &middot; Special</div><div class="vh">A second chance to start</div><div class="vs">Served to partial viewers</div><div class="ln"></div><div class="ln s"></div><div class="ln"></div><div class="vp">$199</div><div class="vb">Claim my spot</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ADMIN SECTION -->
+<section>
+  <div class="wrap">
+    <div class="sec-intro center rv">
+      <div class="eyebrow">The admin layer</div>
+      <h2 class="h2">Run it. Watch it. Improve it.</h2>
+      <p class="sub">The admin dashboard gives the team full control &mdash; from spinning up a new webinar in minutes to watching every person&rsquo;s journey in real time.</p>
+    </div>
+
+    <!-- Admin: Webinar creation -->
+    <div class="step">
+      <div class="copy rv">
+        <div class="kicker">Create &middot; Upload &amp; AI processing</div>
+        <h3 class="h3">Upload a video. Get a webinar, ready to publish.</h3>
+        <p>Drop in a pre-recorded masterclass. Blink generates the full transcript, suggests a title, and surfaces a bank of quiz questions &mdash; all in the background while you finish your coffee.</p>
+        <ul class="feat">
+          <li>AI transcript in minutes, not hours</li>
+          <li>Suggested title pulled from the content itself</li>
+          <li>Bank of quiz questions, ready to pin in the room</li>
+          <li>One admin flow, no engineering required</li>
+        </ul>
+      </div>
+      <div class="rv">
+        <div class="mock">
+          <div class="mbar"><i></i><i></i><i></i><span class="u">admin.blink.mindvalley.com / new-webinar</span></div>
+          <div class="mbody">
+            <div style="border:2px dashed var(--line-strong);border-radius:14px;padding:22px;text-align:center;margin-bottom:18px;background:var(--bg-alt)">
+              <div style="font-size:26px;margin-bottom:6px;color:var(--gray-2)">&#9654;</div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:3px">Drop your video here</div>
+              <div style="font-size:12px;color:var(--gray-2)">MP4, MOV &middot; up to 10 GB</div>
+            </div>
+            <div class="proc">
+              <div class="pstep done">
+                <span class="ico" style="color:var(--blue)">&#10003;</span>
+                <span>Video uploaded <span style="color:var(--gray-2)">&middot; 2.1 GB</span></span>
+              </div>
+              <div class="pstep active">
+                <span class="ico" style="color:var(--blue)">&#9679;</span>
+                <span>Generating transcript <span style="color:var(--gray-2)">&middot; 38 min video</span></span>
+                <span class="prog-pct">68%</span>
+              </div>
+              <div class="pstep pending">
+                <span class="ico">&#9675;</span>
+                <span>Suggesting title &amp; quiz questions</span>
+              </div>
+            </div>
+            <div style="margin-top:14px;padding:12px 14px;background:var(--bg-alt);border-radius:10px;border:1px solid var(--line)">
+              <div style="font-size:10px;font-weight:600;color:var(--gray-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Preview &middot; when ready</div>
+              <div style="font-size:13px;font-weight:600;color:var(--gray-2);line-height:1.3">&ldquo;The Metabolic Shift: 3 Signals That Change How Your Body Burns Fat&rdquo;</div>
+              <div style="font-size:11px;color:var(--gray-2);margin-top:4px">5 quiz questions suggested &middot; transcript ready</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin: Users & roles -->
+    <div class="step flip">
+      <div class="copy rv">
+        <div class="kicker">Manage &middot; Users &amp; roles</div>
+        <h3 class="h3">Every person, every action, one place.</h3>
+        <p>The users tab holds everyone who has touched the funnel. Super Admins and Admins see the full picture. Every registered user has a timeline. Every lead has a record, even before they give a name.</p>
+        <div class="roles">
+          <div class="role hi">
+            <div class="rt">Super Admin</div>
+            <div class="rn">Full access</div>
+            <div class="rs">Billing, all webinars, team management</div>
+          </div>
+          <div class="role hi">
+            <div class="rt">Admin</div>
+            <div class="rn">Webinar control</div>
+            <div class="rs">Create and manage webinars, view analytics</div>
+          </div>
+          <div class="role dim">
+            <div class="rt" style="color:var(--gray-2)">User (Registered)</div>
+            <div class="rn">Confirmed attendee</div>
+            <div class="rs">Known identity, full event timeline</div>
+          </div>
+          <div class="role dim">
+            <div class="rt" style="color:var(--gray-2)">Leads (Guests)</div>
+            <div class="rn">Anonymous visitor</div>
+            <div class="rs">Tracked by session, all behavior captured</div>
+          </div>
+        </div>
+      </div>
+      <div class="rv">
+        <div class="mock">
+          <div class="mbar"><i></i><i></i><i></i><span class="u">admin.blink.mindvalley.com / users</span></div>
+          <div class="mbody">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)">
+              <div class="ava"></div>
+              <div>
+                <div style="font-size:14px;font-weight:600">sarah.kim@gmail.com</div>
+                <div style="font-size:11px;color:var(--gray-2)">User (Registered) &middot; Last active 2h ago</div>
+              </div>
+              <div style="margin-left:auto;font-size:11px;font-weight:600;color:var(--blue);border:1px solid rgba(0,150,145,.25);border-radius:7px;padding:5px 10px">Full record</div>
+            </div>
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-dot"></div>
+                <div class="tl-body">Quiz completed <span>&middot; Segment: 5&ndash;10 kg</span></div>
+                <div class="tl-time">2d ago</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot"></div>
+                <div class="tl-body">Watched 38 / 40 min <span>&middot; 95% complete</span></div>
+                <div class="tl-time">Yesterday</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot"></div>
+                <div class="tl-body">Email opened <span>&middot; &ldquo;You stopped at the sleep section&rdquo;</span></div>
+                <div class="tl-time">3h ago</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot"></div>
+                <div class="tl-body">Sales page viewed <span>&middot; Variant 1 (Dropdown)</span></div>
+                <div class="tl-time">45m ago</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot" style="background:rgba(0,150,145,.3)"></div>
+                <div class="tl-body" style="color:var(--gray-2)">Quiz answered in room <span>&middot; &ldquo;Staying consistent&rdquo;</span></div>
+                <div class="tl-time">18m ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TRACK -->
+<section class="alt">
+  <div class="wrap">
+    <div class="sec-intro center rv">
+      <div class="eyebrow">The foundation</div>
+      <h2 class="h2">Every single point, captured.</h2>
+      <p class="sub">The heart of Phase 1. Not a dashboard bolted on at the end, but a measurement spine under every step from the first build. If a person does it, we can see it.</p>
+    </div>
+    <div class="funnel rv">
+      <div class="fst"><div class="fn">01</div><h4>Quiz</h4><div class="bar"></div><div class="ev">quiz_start</div><div class="ev">answer_selected</div><div class="ev">segment_assigned</div></div>
+      <div class="fst"><div class="fn">02</div><h4>Register</h4><div class="bar"></div><div class="ev">page_view</div><div class="ev">register</div><div class="ev">source</div></div>
+      <div class="fst"><div class="fn">03</div><h4>Show up</h4><div class="bar"></div><div class="ev">watch_choice</div><div class="ev">reminder_sent</div><div class="ev">showed_up</div></div>
+      <div class="fst"><div class="fn">04</div><h4>Watch</h4><div class="bar"></div><div class="ev">progress / sec</div><div class="ev">drop_off</div><div class="ev">complete</div></div>
+      <div class="fst"><div class="fn">05</div><h4>Offer</h4><div class="bar"></div><div class="ev">variant_served</div><div class="ev">offer_view</div><div class="ev">cta_click</div></div>
+      <div class="fst"><div class="fn">06</div><h4>Buy</h4><div class="bar"></div><div class="ev">checkout_start</div><div class="ev">purchase</div><div class="ev">revenue</div></div>
+    </div>
+    <p class="tnote rv">One person, one record, one timeline. Every event ties back to the same human across quiz, masterclass, email, and offer. <b>That single thread is what makes the memory in Phase 3 possible.</b></p>
+  </div>
+</section>
+
+<!-- MOAT -->
+<section>
+  <div class="wrap">
+    <div class="sec-intro center rv"><div class="eyebrow">Why this is different</div><h2 class="h2">Not another webinar tool. A platform that compounds.</h2></div>
+    <div class="grid3">
+      <div class="card rv"><div class="ic">M</div><h3>Memory</h3><p>Every interaction adds to a lasting profile. The platform that taught you last month knows you this month. Phase 1 lays its foundation.</p></div>
+      <div class="card rv"><div class="ic">E</div><h3>Embeddable</h3><p>The quiz and signup widgets drop into any landing page with a single script tag. Only the watch room lives on Blink &mdash; so the acquisition funnel meets people where they already are.</p></div>
+      <div class="card rv"><div class="ic">AI</div><h3>AI-first creation</h3><p>Upload a video and the platform does the rest: transcript, suggested title, quiz bank. A new webinar is live in an afternoon, not a week.</p></div>
+      <div class="card rv"><div class="ic">A</div><h3>Adaptive by default</h3><p>Angle, emails, and offer all bend to the person. The same masterclass becomes many experiences without building many funnels.</p></div>
+      <div class="card rv"><div class="ic">1</div><h3>One platform</h3><p>Quiz, page, video, email, and checkout under one roof. No broken handoffs between five vendors &mdash; and one unified user record across all of it.</p></div>
+      <div class="card rv"><div class="ic">&#8593;</div><h3>It improves itself</h3><p>Because everything is measured, Phase 2 can optimize automatically. Today&rsquo;s funnel is the floor, not the ceiling.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- NETWORK -->
+<section class="alt">
+  <div class="wrap">
+    <div class="sec-intro center rv"><div class="eyebrow">The bigger picture</div><h2 class="h2">Build it for Mindvalley. Open it to every teacher.</h2><p class="sub">Blink sits on a network model. Mindvalley is the first node. The same platform can host any partner who wants to run masterclasses and sell.</p></div>
+    <div class="net rv">
+      <div class="brain"><div><b>MyBrain</b><span>The network</span></div></div>
+      <div class="stem"></div>
+      <div class="nrow">
+        <div class="nnode"><b>Mindvalley</b><span>First node, live</span></div>
+        <div class="nnode"><b>Ziva</b><span>Emily Fletcher</span></div>
+        <div class="nnode fut"><b>Future teachers</b><span>Same rails, own brand</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="phases">
+  <div class="wrap">
+    <div class="sec-intro center rv"><div class="eyebrow">How we get there</div><h2 class="h2">Three phases. Value from the first one.</h2><p class="sub">Each phase ships something real. We do not wait for the brain to deliver a better funnel.</p></div>
+    <div class="phases">
+      <div class="ph p1 rv">
+        <div class="pt"><span class="pn">Phase 1</span><span class="tag now">Build now</span></div>
+        <h3>The funnel, fully tracked</h3>
+        <ul>
+          <li>Embeddable quiz and signup widgets for any landing page</li>
+          <li>Native masterclass room with live chat and pinned quiz questions</li>
+          <li>Show up and sales email that actually delivers</li>
+          <li>Two adaptive sales pages, served by behavior</li>
+          <li>Every event captured from day one</li>
+          <li>Admin dashboard: create webinars, view funnel, manage users</li>
+          <li>AI webinar creation: upload video &rarr; auto transcript, title, quiz questions</li>
+          <li>Four user roles: Super Admin, Admin, User (Registered), Leads (Guests)</li>
+          <li>Users tab with full activity timeline per person</li>
+        </ul>
+      </div>
+      <div class="ph rv">
+        <div class="pt"><span class="pn">Phase 2</span><span class="tag next">Next</span></div>
+        <h3>Adaptive and self optimizing</h3>
+        <ul>
+          <li>Intelligent prompts inside the masterclass, timed to the video</li>
+          <li>Learning gaps surfaced from how a person watched</li>
+          <li>Auto CRO across every page and email</li>
+          <li>The quiz starts classifying with AI</li>
+        </ul>
+      </div>
+      <div class="ph rv">
+        <div class="pt"><span class="pn">Phase 3</span><span class="tag later">Long game</span></div>
+        <h3>Powered by memory</h3>
+        <ul>
+          <li>A lasting memory profile for every person</li>
+          <li>AI skills tuned and reused across all webinars</li>
+          <li>The partner network opens: Ziva and beyond</li>
+          <li>Experiences that compound across brands and time</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY NOW -->
+<section class="alt">
+  <div class="wrap">
+    <div class="sec-intro center rv"><div class="eyebrow">Why now</div><h2 class="h2">The hard parts already exist.</h2></div>
+    <div class="why">
+      <div class="rv"><b>We have built this before</b><p>Blink Webinars and Webinar 2.0 are not theory. The code and the lessons are in house, including the one that matters most: get the video player right.</p></div>
+      <div class="rv"><b>The memory framework is real</b><p>The envision framework and the memory and skills model already exist. Phase 1 feeds them by measuring everything, so Phase 3 has something to remember.</p></div>
+      <div class="rv"><b>We own the demand</b><p>Mindvalley already runs masterclasses at scale. We are not buying traffic to test an idea. We are upgrading the engine that drives the business.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<footer>
+  <div class="wrap">
+    <div class="mark" style="font-size:15px"><span class="dot"></span> Blink Webinars</div>
+    <div>Vision proposal &middot; Prepared for Mindvalley leadership &middot; 2026 &middot; Confidential</div>
+  </div>
+</footer>
+
+<script>
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}})},{threshold:.1,rootMargin:"0px 0px -6% 0px"});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
