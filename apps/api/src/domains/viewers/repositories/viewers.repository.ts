@@ -24,7 +24,7 @@ export class ViewersRepository {
 
   async findManyByWebinar(webinarId: string, page: number, limit: number) {
     const skip = (page - 1) * limit;
-    const [viewers, total] = await Promise.all([
+    const [rows, total] = await Promise.all([
       this.prisma.viewer.findMany({
         where: { webinarId },
         skip,
@@ -37,10 +37,12 @@ export class ViewersRepository {
           segment: true,
           watchChoice: true,
           createdAt: true,
+          user: { select: { role: true } },
         },
       }),
       this.prisma.viewer.count({ where: { webinarId } }),
     ]);
+    const viewers = rows.map(({ user, ...v }) => ({ ...v, userRole: user?.role ?? null }));
     return [viewers, total] as const;
   }
 }

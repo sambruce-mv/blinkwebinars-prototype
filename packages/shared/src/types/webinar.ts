@@ -1,3 +1,5 @@
+import { Role } from './user';
+
 export enum WatchChoice {
   WATCH_NOW = 'WATCH_NOW',
   WATCH_LATER = 'WATCH_LATER',
@@ -93,6 +95,10 @@ export interface QuizOption {
   updatedAt: Date;
 }
 
+export interface QuizQuestionWithOptions extends QuizQuestion {
+  options: QuizOption[];
+}
+
 export interface Viewer {
   id: string;
   email: string;
@@ -151,4 +157,5 @@ export interface ViewerSummary {
   segment: string | null;
   watchChoice: WatchChoice | null;
   createdAt: Date;
+  userRole: Role | null;
 }

@@ -63,7 +63,7 @@ export default function WebinarsPage() {
         <DataTable
           columns={columns}
           data={webinars}
-          onRowClick={(w) => router.push(`/webinars/${w.id as string}/edit`)}
+          onRowClick={(w) => router.push(`/webinars/${w.id as string}`)}
           rowActions={rowActions}
         />
       )}

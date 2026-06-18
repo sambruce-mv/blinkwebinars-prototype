@@ -7,6 +7,8 @@ import type {
   ViewerSummary,
   ViewerEvent,
   Viewer,
+  QuizQuestionWithOptions,
+  UpsertQuizInput,
 } from '@mindvalley-ai-advanced/shared';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -218,5 +220,14 @@ export const adminApiClient = {
       fetchApi<{ viewer: Viewer; events: ViewerEvent[] }>(
         `/viewer-events/viewer/${viewerId}/timeline`,
       ),
+  },
+  quiz: {
+    get: (webinarId: string) =>
+      fetchApi<{ questions: QuizQuestionWithOptions[] }>(`/webinars/${webinarId}/quiz`),
+    upsert: (webinarId: string, data: UpsertQuizInput) =>
+      fetchApi<{ questions: QuizQuestionWithOptions[] }>(`/webinars/${webinarId}/quiz`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }),
   },
 };

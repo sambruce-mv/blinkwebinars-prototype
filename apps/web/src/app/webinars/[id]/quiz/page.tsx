@@ -2,7 +2,7 @@
 
 import { use, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@mindvalley-ai-advanced/ui';
+import { ChevronLeft, Loader2 } from 'lucide-react';
 import { useWebinarQuiz } from '@/hooks/use-webinar-quiz';
 import { apiClient } from '@/lib/api-client';
 
@@ -17,8 +17,9 @@ export default function QuizPage({ params }: Props) {
   const { data, isLoading, error } = useQuiz(webinarId);
   const submitQuiz = useSubmitQuiz(webinarId);
 
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
-  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const hasTrackedStart = useRef(false);
 
   useEffect(() => {
@@ -33,36 +34,33 @@ export default function QuizPage({ params }: Props) {
   function handleOptionSelect(questionId: string, optionId: string) {
     setSelectedOptions((prev) => ({ ...prev, [questionId]: optionId }));
     apiClient.viewerEvents
-      .record({
-        webinarId,
-        eventType: 'ANSWER_SELECTED',
-        payload: { questionId, optionId },
-      })
+      .record({ webinarId, eventType: 'ANSWER_SELECTED', payload: { questionId, optionId } })
       .catch(() => {});
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitError('');
+  function handlePrev() {
+    if (currentIndex > 0) setCurrentIndex((prev) => prev - 1);
+  }
 
-    if (!data) return;
+  async function handleNext() {
+    if (!data || isSubmitting) return;
 
-    const unanswered = data.questions.filter((q) => !selectedOptions[q.id]);
-    if (unanswered.length > 0) {
-      setSubmitError('Please answer all questions before continuing.');
-      return;
-    }
+    const isLastQuestion = currentIndex === data.questions.length - 1;
 
-    const answers = Object.entries(selectedOptions).map(([questionId, optionId]) => ({
-      questionId,
-      optionId,
-    }));
-
-    try {
-      const result = await submitQuiz.mutateAsync(answers);
-      router.push(`/webinars/${webinarId}/register?segment=${encodeURIComponent(result.segment)}`);
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to submit quiz. Please try again.');
+    if (isLastQuestion) {
+      setIsSubmitting(true);
+      const answers = Object.entries(selectedOptions).map(([questionId, optionId]) => ({
+        questionId,
+        optionId,
+      }));
+      try {
+        const result = await submitQuiz.mutateAsync(answers);
+        router.push(`/webinars/${webinarId}/register?segment=${encodeURIComponent(result.segment)}`);
+      } catch {
+        setIsSubmitting(false);
+      }
+    } else {
+      setCurrentIndex((prev) => prev + 1);
     }
   }
 
@@ -70,7 +68,7 @@ export default function QuizPage({ params }: Props) {
 
   if (error) {
     return (
-      <div className="container mx-auto max-w-2xl px-4 py-12 text-center">
+      <div className="flex min-h-screen items-center justify-center bg-[#e5f4f4] px-6">
         <p className="text-red-500">{error.message}</p>
       </div>
     );
@@ -78,63 +76,92 @@ export default function QuizPage({ params }: Props) {
 
   if (!data || data.questions.length === 0) {
     return (
-      <div className="container mx-auto max-w-2xl px-4 py-12 text-center">
+      <div className="flex min-h-screen items-center justify-center bg-[#e5f4f4] px-6">
         <p className="text-gray-500">This webinar does not have a quiz yet.</p>
       </div>
     );
   }
 
-  const allAnswered = data.questions.every((q) => selectedOptions[q.id]);
+  const question = data.questions[currentIndex];
+  const total = data.questions.length;
+  const hasAnswer = !!selectedOptions[question.id];
 
   return (
-    <div className="container mx-auto max-w-2xl px-4 py-12">
-      <h1 className="mb-2 text-3xl font-bold tracking-tight">Quick Quiz</h1>
-      <p className="mb-8 text-gray-500">
-        Answer a few questions so we can personalise your experience.
-      </p>
+    <div className="relative min-h-screen bg-[#e5f4f4]">
+      {/* Progress bars — pinned to top */}
+      <div className="fixed left-0 right-0 top-0 z-10 flex gap-1.5 px-6 pt-5">
+        {data.questions.map((_, i) => (
+          <div
+            key={i}
+            className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
+              i <= currentIndex ? 'bg-[#009691]' : 'bg-[#cceae9]'
+            }`}
+          />
+        ))}
+      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {data.questions.map((question, idx) => (
-          <Card key={question.id}>
-            <CardHeader>
-              <CardTitle className="text-base font-semibold">
-                {idx + 1}. {question.text}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {question.options.map((option) => {
-                const isSelected = selectedOptions[question.id] === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => handleOptionSelect(question.id, option.id)}
-                    className={`w-full rounded-lg border px-4 py-3 text-left text-sm transition-colors ${
-                      isSelected
-                        ? 'border-black bg-black text-white'
-                        : 'border-gray-200 bg-white hover:border-gray-400'
+      {/* Vertically centered content */}
+      <div className="flex min-h-screen items-center justify-center px-6 pb-16 pt-14">
+        <div className="w-full max-w-lg">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#009691]">
+            Question {currentIndex + 1} of {total}
+          </p>
+
+          <h2 className="mb-8 text-2xl font-bold leading-tight tracking-tight">{question.text}</h2>
+
+          <div className="space-y-3">
+            {question.options.map((option) => {
+              const isSelected = selectedOptions[question.id] === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => handleOptionSelect(question.id, option.id)}
+                  className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left text-sm font-medium transition-all ${
+                    isSelected
+                      ? 'border-2 border-[#009691] bg-white'
+                      : 'border border-transparent bg-white/80 hover:bg-white'
+                  }`}
+                >
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                      isSelected ? 'border-[#009691]' : 'border-gray-300'
                     }`}
                   >
-                    {option.text}
-                  </button>
-                );
-              })}
-            </CardContent>
-          </Card>
-        ))}
+                    {isSelected && (
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#009691]" />
+                    )}
+                  </span>
+                  <span>{option.text}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        {submitError && (
-          <p className="text-sm text-red-500">{submitError}</p>
-        )}
+          {/* OK button */}
+          <button
+            type="button"
+            onClick={handleNext}
+            disabled={!hasAnswer || isSubmitting}
+            className="mt-8 flex items-center gap-2 rounded-full bg-[#009691] px-10 py-3.5 text-sm font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            Next
+          </button>
+        </div>
+      </div>
 
-        <Button
-          type="submit"
-          disabled={!allAnswered || submitQuiz.isPending}
-          className="w-full"
+      {/* Floating prev */}
+      <div className="fixed bottom-6 right-6">
+        <button
+          type="button"
+          onClick={handlePrev}
+          disabled={currentIndex === 0}
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md transition-opacity disabled:opacity-30"
         >
-          {submitQuiz.isPending ? 'Submitting…' : 'Continue'}
-        </Button>
-      </form>
+          <ChevronLeft className="h-5 w-5 text-gray-700" />
+        </button>
+      </div>
     </div>
   );
 }
